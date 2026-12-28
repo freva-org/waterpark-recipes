@@ -1,4 +1,4 @@
-"""Command line: ``recipes check``, ``card``, ``check-append``, ``run``."""
+"""Command line: ``recipes check``, ``card``, ``drs``, ``check-append``, ``run``."""
 
 from __future__ import annotations
 
@@ -119,6 +119,19 @@ def _check_append(args: argparse.Namespace) -> int:
     return int(not plan.ok)
 
 
+def _drs(args: argparse.Namespace) -> int:
+    from .drs import CONFIG, write
+
+    root = args.root.resolve()
+    try:
+        names = write(root, args.out, args.endpoint, args.drs_format, _legacy(root))
+    except (KeyError, OSError, ValueError) as error:
+        print(f"error: {error}. Does `recipes check` pass?")
+        return 1
+    print(f"{args.out / CONFIG}: {', '.join(names)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line."""
     parser = argparse.ArgumentParser(prog="recipes", description=__doc__)
@@ -126,6 +139,15 @@ def main(argv: list[str] | None = None) -> int:
     check = commands.add_parser("check", help="check all recipes")
     check.add_argument("--root", type=Path, default=Path())
     check.add_argument("--base", help="git ref to compare with, e.g. origin/main")
+    drs = commands.add_parser(
+        "drs", help="write the recipes as a DRS config, for a STAC catalogue"
+    )
+    drs.add_argument("out", type=Path, help="folder for the config and the pictures")
+    drs.add_argument("--root", type=Path, default=Path())
+    drs.add_argument("--endpoint", default="https://s3.waterpark.dkrz.de")
+    drs.add_argument(
+        "--drs-format", default="waterpark", help="the dialect that reads the stores"
+    )
     append = commands.add_parser(
         "check-append", help="check that staged data only appends"
     )
@@ -150,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "check":
         return _check(args.root.resolve(), args.base)
+    if args.command == "drs":
+        return _drs(args)
     if args.command == "card":
         return card.main(args)
     if args.command == "run":

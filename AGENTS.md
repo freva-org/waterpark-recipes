@@ -28,7 +28,9 @@ just check origin/main    # also check that published stores are left alone
 just test                 # lint, types and tests of src/recipe_tools
 ```
 
-Without `just`, run the `uv` commands from the `justfile`.
+Without `just`, run the `uv` commands from the `justfile`. It has only what
+people need for a recipe: do not add a command for anything else. The others are
+listed by `uv run recipes --help`.
 
 `just check` reads recipes but never runs them. A recipe that passes can still
 be wrong: units, time stamps and values are not checked. `just card` runs the
@@ -97,9 +99,16 @@ The program that calls a recipe's functions and writes a gridded store is in
 `src/recipe_runner` (`recipes run`, `recipes-reflow`). The team runs it; a recipe
 does not need it to pass `just check`.
 
+`uv run recipes drs <folder>` (`src/recipe_tools/drs.py`) writes the recipes as a
+DRS config with texts and pictures, from which the catalogue action of
+[freva-org/waterpark](https://github.com/freva-org/waterpark/tree/main/actions/catalogue)
+makes a STAC catalogue. It is not a step of writing or publishing a recipe, and
+the website of Waterpark does not use it. Its output is not committed.
+
 ## Working on the checks
 
 The checks are in `src/recipe_tools`, the runner in `src/recipe_runner`, the
 tests in `tests`. A new rule needs a test
 that breaks it. If you change a rule, change `docs/` and `template/` in the same
-commit.
+commit. If you rename or add a field that people see on the website (`[display]`,
+licence, source), change `src/recipe_tools/drs.py` too.
