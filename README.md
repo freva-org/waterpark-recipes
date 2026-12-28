@@ -63,6 +63,16 @@ The name, summary and picture on the website come from the recipe: the
 [`[display]`](docs/recipe-format.md#display-optional) table and `card.webp`, which
 `just card <name>` draws.
 
+### A STAC catalogue from the recipes
+
+`uv run recipes drs drs/` writes all recipes as a [DRS config](https://metadata-crawler.readthedocs.io)
+to `drs/`: one dataset for each recipe, with its name, summary, licence and
+picture. The [catalogue action](https://github.com/freva-org/waterpark/tree/main/actions/catalogue)
+makes a static STAC catalogue from it, together with a dialect that says how to
+read the stores. For the stores of Waterpark that is
+[`drs-dialect.toml`](https://github.com/freva-org/waterpark/blob/main/catalogue/drs-dialect.toml).
+The website of Waterpark does not need this: its own crawl reads the recipes.
+
 ## Documentation
 
 | | |
