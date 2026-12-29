@@ -19,6 +19,7 @@ retires the workers after their current batch.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import math
 import os
@@ -191,7 +192,9 @@ def processes(batch: PoolBatch, task_steps: int, cap: int) -> int:
     """Return the number of processes for *batch* that fit into memory."""
     steps = sum(t.slices["time"].stop - t.slices["time"].start for t in batch.tasks)
     per_task = batch.var_steps / max(1, steps)
-    need = per_task * task_steps * MIB_PER_VAR_STEP / 1024 + BASE_GIB
+    # larger source grids need more: RECIPES_MIB_PER_VAR_STEP overrides
+    mib = float(os.environ.get("RECIPES_MIB_PER_VAR_STEP", MIB_PER_VAR_STEP))
+    need = per_task * task_steps * mib / 1024 + BASE_GIB
     return max(1, min(cap, len(batch.tasks), int(_mem_gib() // need)))
 
 
@@ -222,13 +225,15 @@ def work(
     host = os.uname().nodename + "-" + os.environ.get("SLURM_JOB_ID", str(os.getpid()))
     t0 = time.time()
     if retry_failed:
+        # several workers may release the same batches at once
         for f in (run / "failed").iterdir():
             claim = run / "claims" / f.name
-            if claim.exists():
+            with contextlib.suppress(FileNotFoundError):
                 for x in claim.iterdir():
-                    x.unlink()
+                    x.unlink(missing_ok=True)
+            with contextlib.suppress(FileNotFoundError, OSError):
                 claim.rmdir()
-            f.unlink()
+            f.unlink(missing_ok=True)
     mtime, batches = _load(run)
     while True:
         if (time.time() - t0) / 60 > stop_after:
@@ -273,7 +278,8 @@ def work(
                 "numba",
                 SHARD_MIB,
                 max(4, cores // procs),
-                True,
+                # downloads: RECIPES_KEEP_RAW=0 deletes them once their tasks are done
+                os.environ.get("RECIPES_KEEP_RAW", "1") != "0",
             )
         except Exception:  # noqa: BLE001
             (run / "failed" / key).write_text(f"{host}\n{traceback.format_exc()}")

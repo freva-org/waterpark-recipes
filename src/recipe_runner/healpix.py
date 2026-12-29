@@ -94,13 +94,17 @@ def shard_cells(
     262144
     >>> shard_cells(4**8, 12 * 4**7, 32)
     196608
+    >>> shard_cells(4**8, 844 * 4**4, 32)  # regional level, not a multiple of 4**8
+    262144
     """
     limit = shard_mib * 2**20
     cells = chunk_cells
     while ncell % (cells * 2) == 0 and steps * cells * 2 * BYTES <= limit:
         cells *= 2
     if steps * ncell * BYTES <= limit:
-        cells = ncell
+        # the whole level; regional levels need not be a multiple of the chunk,
+        # but a shard must be: round up (the last shard is partly empty)
+        cells = -(-ncell // chunk_cells) * chunk_cells
     return cells
 
 
@@ -207,16 +211,21 @@ def layout(
         grow = shards["time"] > CHUNK_TIME
         both = {**other, **sizes}
         outer = {**other, **shards}
+        inner = {d: min(both[d], n) for d, n in ds.sizes.items() if d in both}
         encoding[level] = {
             str(name): {
                 "chunks": tuple(
-                    sizes[d] if d == "time" and grow else min(both[d], ds.sizes[d])
+                    sizes[d] if d == "time" and grow else inner[d]
                     for d in map(str, var.dims)
                 ),
                 # time not clamped: the plan's template has one chunk of steps,
-                # the store the whole axis
+                # the store the whole axis. Others clamped to the size rounded up
+                # to whole chunks (a shard must hold whole chunks; regional levels
+                # are not always a multiple of the chunk)
                 "shards": tuple(
-                    outer[d] if d == "time" and grow else min(outer[d], ds.sizes[d])
+                    outer[d]
+                    if d == "time" and grow
+                    else min(outer[d], -(-ds.sizes[d] // inner[d]) * inner[d])
                     for d in map(str, var.dims)
                 ),
                 "dtype": "float32",

@@ -517,6 +517,8 @@ def finalize(
 ) -> str:
     """All tasks written? Global means of the first step right? Then the tree.
 
+    Regional (sparse) stores compare the finest level only.
+
     Run it once per store after every run that fills it (all groups).
     *skip_means*: no source comparison (already checked, e.g. after a move).
     """
@@ -540,13 +542,18 @@ def finalize(
             expected = float((field * area).sum() / area.sum())
             spread = float(field.std())
             worst = 0.0
-            for level in range(store.min_level, group.level + 1):
+            # regional (sparse) stores: coarse edge cells cover only part of the
+            # domain, so their mean differs from the source; finest level only
+            first = group.level if store.sparse_block is not None else store.min_level
+            for level in range(first, group.level + 1):
                 url = target.join(name, LEVEL_NAME.format(level=level))
                 with xr.open_zarr(
                     url, storage_options=target.s3_options, consolidated=False
                 ) as ds:
                     stored = float(ds[var].isel(time=0).mean(skipna=True))
-                worst = max(worst, abs(stored - expected) / spread)
+                # a constant field (rsds at night over a region): relative to its value
+                scale = spread or abs(expected) or 1.0
+                worst = max(worst, abs(stored - expected) / scale)
             lines.append(
                 f"{name} {var}: source mean {expected:.6g}, largest level "
                 f"difference {worst:.2%} of the std"
