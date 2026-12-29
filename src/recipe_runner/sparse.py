@@ -77,6 +77,23 @@ def coarsen(
     return out
 
 
+def grid_ndim(shape: tuple[int, ...], n_source: int) -> int:
+    """Return the number of trailing grid dimensions: 1 (unstructured) or 2 (lat, lon).
+
+    >>> grid_ndim((16, 659156), 659156)
+    1
+    >>> grid_ndim((16, 646, 1082), 646 * 1082)
+    2
+    >>> grid_ndim((16, 9, 646, 1082), 646 * 1082)
+    2
+    """
+    if shape and shape[-1] == n_source:
+        return 1
+    if len(shape) >= 2 and shape[-1] * shape[-2] == n_source:
+        return 2
+    raise ValueError(f"{shape} does not end in the {n_source} source cells")
+
+
 class SparseRemap:
     """Remap a regional source to the level-*block* blocks it touches."""
 
@@ -162,24 +179,22 @@ class SparseRemap:
     ) -> dict[int, xr.Dataset]:
         """Return levels *level*..*block* of *source*, in memory.
 
-        Variables are on the source grid in their last two dimensions; other
-        dimensions (time, depth) are kept in front.
+        Variables are on the source grid in their last dimension (unstructured
+        grids, ``cell``) or their last two (``lat``, ``lon``); other dimensions
+        (time, depth) are kept in front.
         """
         import xarray as xr
         from grid_doctor.remap._sparse import apply_weights_nd
 
         levels: dict[int, dict[str, xr.DataArray]] = {lvl: {} for lvl in self.coords}
 
-        def one(item: tuple[Any, xr.DataArray]) -> tuple[Any, Any, dict[int, Any]]:
+        def one(
+            item: tuple[Any, xr.DataArray],
+        ) -> tuple[Any, Any, int, dict[int, Any]]:
             name, var = item
-            grid_dims = var.dims[-2:]
             values = np.asarray(var.values, dtype=np.float32)
-            if values[..., 0, 0].size * self.n_source != values.size:
-                raise ValueError(
-                    f"{name}: {var.shape} does not end in the {self.n_source} "
-                    f"source cells ({grid_dims})"
-                )
-            flat = values.reshape(*values.shape[:-2], self.n_source)
+            ngrid = grid_ndim(var.shape, self.n_source)
+            flat = values.reshape(*values.shape[: values.ndim - ngrid], self.n_source)
             # parallel=False: several threads call this at once (numba's default
             # threading layer must not be entered concurrently)
             fine = apply_weights_nd(
@@ -190,16 +205,19 @@ class SparseRemap:
                 parallel=False,
             ).astype(np.float32)
             coarse = coarsen(fine, self.level, self.block)
-            return name, var, {self.level: fine, **coarse}
+            return name, var, ngrid, {self.level: fine, **coarse}
 
         # variables in parallel: 50 vars x 128 steps 98.5 s -> 16.1 s (8 threads)
         threads = int(os.environ.get("RECIPES_PYRAMID_THREADS", PYRAMID_THREADS))
         with ThreadPoolExecutor(max(1, threads)) as pool:
-            for name, var, data in pool.map(one, list(source.data_vars.items())):
+            for name, var, ngrid, data in pool.map(one, list(source.data_vars.items())):
                 attrs = {**var.attrs, **self.var_attrs}
+                lead = var.dims[: var.ndim - ngrid]
+                # coordinates of the other dimensions (plev, depth); time is set below
+                extra = {d: var[d] for d in lead if d != "time" and d in var.coords}
                 for lvl, arr in data.items():
                     levels[lvl][str(name)] = xr.DataArray(
-                        arr, dims=(*var.dims[:-2], "cell"), attrs=attrs
+                        arr, dims=(*lead, "cell"), coords=extra, attrs=attrs
                     )
         out = {}
         for lvl, data_vars in levels.items():

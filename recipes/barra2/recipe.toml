@@ -1,0 +1,126 @@
+schema = 1
+
+[recipe]
+name = "barra2"
+title = "BARRA2 Australian regional reanalysis on HEALPix (derived from BoM BARRA2 v1; regional, sparse)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "BARRA2, the Bureau of Meteorology Atmospheric high-resolution Regional Reanalysis for Australia, version 2: BARRA-R2 (AUS-11, 0.11 deg, about 12 km) and BARRA-C2 (AUST-04, 0.04 deg, about 4.4 km, convection-permitting), both driven by ERA5"
+institution = "Bureau of Meteorology (BoM), Australia"
+url = "https://registry.opendata.aws/australian-bureau-of-meteorology-barra-2/"
+references = "Su et al. (2025), The Australian regional atmospheric reanalysis system, version 2 - BARRA2, Journal of Southern Hemisphere Earth Systems Science 75, ES25032, doi:10.1071/ES25032"
+citation = "Bureau of Meteorology (2023): Bureau of Meteorology Atmospheric high-resolution Regional Reanalysis for Australia - Version 2 (BARRA2) (Version v20231001), NCI Australia, https://doi.org/10.25914/1X6G-2V48; and Su C.-H., Torrance J., Rennie S., Howard E., Stassen C., Warren R., Smith A., Dharssi I., Pepler A., Tian S., Lipson M., Steinle P., Franklin C., Le T., Wang C., Masoumi S., Le Marshall J. (2025): The Australian regional atmospheric reanalysis system, version 2 - BARRA2, Journal of Southern Hemisphere Earth Systems Science 75, ES25032, https://doi.org/10.1071/ES25032"
+doi = "10.25914/1X6G-2V48"
+resolution_deg = 0.11
+
+[licence]
+spdx = "CC-BY-4.0"
+name = "Creative Commons Attribution 4.0 International"
+url = "https://creativecommons.org/licenses/by/4.0/"
+conditions = "CC BY 4.0 (BARRA2 license.txt and README at NCI, AWS Open Data registry); BoM disclaimer http://www.bom.gov.au/other/disclaimer.shtml. A research product of direct model output, not fully evaluated: check the known issues before use. Acknowledgement asked for by the producer: The production of BARRA2 was supported with funding from the Australian Climate Service. The availability of BARRA2 data at NCI has been made possible through the Australian Climate Service, and support of NCI."
+
+[display]
+title = "BARRA2"
+summary = "Regional reanalysis for Australia of the Bureau of Meteorology, driven by ERA5: BARRA-R2 at about 12 km over Australia, New Zealand and the Maritime Continent, and BARRA-C2 at about 4.4 km over Australia. Hourly from 1979, with pressure levels."
+docs = "https://doi.org/10.1071/ES25032"
+
+[display.picture]
+# Tropical cyclone Yasi at landfall in Queensland.
+store = "barra-r2-v1"
+group = "1hr/mean"
+variable = "pr"
+time = "2011-02-02T12:00"
+view = [130.0, 165.0, -30.0, -8.0]
+style = "rain"
+
+[[store]]
+kind = "reanalysis"
+realm = "atmos"
+institute = "bom"
+product = "barra2"
+name = "barra-r2-v1"
+wp = 1
+groups = ["1hr/point", "1hr/mean", "day/max", "day/min", "fx/point"]
+finest_level = 9
+size_tb = 29.0
+published = false
+
+[store.facets]
+institute = "BOM"
+model = "BARRA-R2"
+experiment = "v1"
+data_type = "reanalysis"
+level_type = ["2d", "pl"]
+bbox = [88.48, 207.39, -57.97, 12.98]
+domain = "AUS-11"
+driving_model = "ECMWF-ERA5"
+
+[store.run.attrs]
+title = "BARRA-R2 (AUS-11, 12 km) regional reanalysis on HEALPix (derived from BoM BARRA2 v1; regional, sparse)"
+source_doi = "10.25914/90rq-d839"
+
+[[store]]
+kind = "reanalysis"
+realm = "atmos"
+institute = "bom"
+product = "barra2"
+name = "barra-c2-v1"
+wp = 1
+groups = ["1hr/point", "1hr/mean", "day/max", "day/min", "fx/point"]
+finest_level = 10
+size_tb = 35.0
+published = false
+
+[store.facets]
+institute = "BOM"
+model = "BARRA-C2"
+experiment = "v1"
+data_type = "reanalysis"
+level_type = ["2d", "pl"]
+bbox = [108.02, 159.9, -45.69, -5.01]
+domain = "AUST-04"
+driving_model = "ECMWF-ERA5"
+
+[store.run.attrs]
+title = "BARRA-C2 (AUST-04, 4.4 km) regional reanalysis on HEALPix (derived from BoM BARRA2 v1; regional, sparse)"
+source_doi = "10.25914/jz7g-x858"
+
+[run]
+provider = "BoM"
+derived_note = "Remapped to HEALPix (conservative averaging); pressure levels gathered into one plev dimension; means and daily values stamped at the start of their interval."
+download_threads = 8
+task_steps = 128                  # fewer S3 objects; one source file holds a month
+shard_steps = 128                 # 128 x 65536 cells = 32 MiB
+task_workers = 1
+sparse_block_level = 4            # store whole level-4 blocks touched by the domain
+keepbits_default = 7
+
+[run.level_type]                  # only 1hr/point has pressure levels
+"1hr/mean" = "2d"
+"day/max" = "2d"
+"day/min" = "2d"
+
+[run.check_vars]
+"1hr/point" = ["tas", "psl", "ta", "zg"]
+"1hr/mean" = ["pr", "rsds"]
+"day/max" = ["tasmax"]
+"day/min" = ["tasmin"]
+
+[run.keepbits]                    # floor 7; temperatures, pressures, heights finer
+ps = 12
+psl = 12
+ta = 10
+tas = 11
+tasmax = 11
+tasmin = 11
+ts = 11
+zg = 12
+zmla = 9
+
+[run.time]
+"1hr/point" = ["1979-01-01T00:00", "2026-01-31T23:00"]
+"1hr/mean" = ["1979-01-01T00:00", "2026-01-31T23:00"]
+"day/max" = ["1979-01-01", "2026-01-31"]
+"day/min" = ["1979-01-01", "2026-01-31"]
