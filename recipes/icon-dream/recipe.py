@@ -1,14 +1,20 @@
-"""ICON-DREAM-EU v1, the European reanalysis of DWD.
+"""ICON-DREAM v1, the reanalyses of DWD: Global and EU, one store each.
 
-GRIB2 on the ICON R03B08 grid over Europe (grid 27, 659,156 cells, about
-6.5 km), level 10, sparse (only the blocks the domain touches). One file per
-variable and month from DWD opendata, read with cfgrib (needs eccodes). Same
-layout and encoding as ICON-DREAM-Global.
+- Global: GRIB2 on the ICON R03B07 grid (grid 26, 2,949,120 cells, about
+  13 km), level 9.
+- EU: GRIB2 on the ICON R03B08 grid over Europe (grid 27, 659,156 cells, about
+  6.5 km, nested in Global), level 10, sparse (only the blocks the domain
+  touches). Same variables, without the 3D fields.
 
-- ``1hr/point``: 2D fields (the 3D model levels are not converted).
+One file per variable and month from DWD opendata, read with cfgrib (needs
+eccodes).
+
+- ``1hr/point``: 2D fields, and (Global only) 3D fields on the 10 lowest model
+  levels.
 - ``1hr/mean``: pr, rsds, rsdsdir, rsdsdif, evspsbl.
 - ``day/max``, ``day/min``: calendar-day extremes from the hourly files.
-- ``fx/point``: orog and sftlf, read with ``1hr/point``.
+- ``fx/point``: orog and sftlf, plus (Global only) the heights zg and zghalf
+  of the model levels (from HHL), read with ``1hr/point``.
 
 The hourly files hold 3-hourly cycles with steps 1-3 h. Valid times run from
 21-24 UTC of the last day of the previous month to 00:00 of the next month, so
@@ -26,12 +32,55 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 if TYPE_CHECKING:
     import xarray as xr
 
-BASE = "https://opendata.dwd.de/climate_environment/REA/ICON-DREAM-EU"
-GRID_URL = f"{BASE}/invariant/ICON-DREAM-EU_grid.nc"
-CONSTANT_FILE = "invariant/ICON-DREAM-EU_constant_fields.grb"
-GRID_UUID = "ec13b8bcb82d11e4b13f4d55411d42e6"  # uuidOfHGrid of GRIB and grid file
-SOURCE_GRID = "icon_R03B08_grid27_europe"
-CELLS = 659156
+OPENDATA = "https://opendata.dwd.de/climate_environment/REA"
+CONSTANT_FILE = "_constant_fields.grb"  # end of the constant file of each domain
+
+
+class Domain(NamedTuple):
+    """One ICON-DREAM product: file prefix, grid (uuidOfHGrid), cells, 3D or not."""
+
+    prefix: str
+    grid_uuid: str
+    source_grid: str
+    cells: int
+    three_d: bool
+
+    @property
+    def base(self) -> str:
+        return f"{OPENDATA}/{self.prefix}"
+
+    @property
+    def grid_url(self) -> str:
+        return f"{self.base}/invariant/{self.prefix}_grid.nc"
+
+    @property
+    def constant_url(self) -> str:
+        return f"{self.base}/invariant/{self.prefix}{CONSTANT_FILE}"
+
+
+# store name -> domain
+DOMAINS = {
+    "icon-dream-global-v1": Domain(
+        "ICON-DREAM-Global",
+        "a27b8de618c411e4820ab5b098c6a5c0",
+        "icon_R03B07_grid26",
+        2949120,
+        True,
+    ),
+    "icon-dream-eu-v1": Domain(
+        "ICON-DREAM-EU",
+        "ec13b8bcb82d11e4b13f4d55411d42e6",
+        "icon_R03B08_grid27_europe",
+        659156,
+        False,
+    ),
+}
+
+
+def _domain(store: dict[str, Any] | None) -> Domain:
+    if store is None or store.get("name") not in DOMAINS:
+        raise ValueError(f"unknown ICON-DREAM store {store and store.get('name')}")
+    return DOMAINS[str(store["name"])]
 
 
 class Var(NamedTuple):
@@ -100,6 +149,32 @@ POINT_2D = {
     "WS_10M": _inst(
         "m s-1",
         Var("sfcWind", 1.0, "m s-1", "wind_speed", "Near-surface (10 m) wind speed"),
+    ),
+}
+# 1hr/point, 3D on the 10 lowest model levels (full levels 111..120, dim lev;
+# TKE on half levels 111..121, dim ilev). Heights vary in space (HHL).
+POINT_3D = {
+    "T": _inst("K", Var("ta", 1.0, "K", "air_temperature", "Air temperature")),
+    "QV": _inst(
+        "kg kg-1", Var("hus", 1.0, "1", "specific_humidity", "Specific humidity")
+    ),
+    "U": _inst("m s-1", Var("ua", 1.0, "m s-1", "eastward_wind", "Eastward wind")),
+    "V": _inst("m s-1", Var("va", 1.0, "m s-1", "northward_wind", "Northward wind")),
+    "P": _inst(
+        "Pa",
+        Var("pfull", 1.0, "Pa", "air_pressure", "Air pressure at model full levels"),
+    ),
+    "DEN": _inst("kg m-3", Var("rho", 1.0, "kg m-3", "air_density", "Air density")),
+    "WS": _inst("m s-1", Var("wsp", 1.0, "m s-1", "wind_speed", "Wind speed")),
+    "TKE": _inst(
+        "J kg-1",
+        Var(
+            "tke",
+            1.0,
+            "m2 s-2",
+            "specific_turbulent_kinetic_energy_of_air",
+            "Turbulent kinetic energy (half levels)",
+        ),
     ),
 }
 # 1hr/mean, stamped at the start of the hour. TOT_PREC: 1 h sums (stepRange
@@ -193,6 +268,18 @@ DAY_MIN = {
         ),
     ),
 }
+# Static fields from the constant file. HHL: geometric height of the half
+# levels above sea level; zg on full levels is the mean of two half levels.
+ZG = Var(
+    "zg",
+    1.0,
+    "m",
+    "altitude",
+    "Height above sea level of model full levels (mean of the half levels)",
+)
+ZGHALF = Var(
+    "zghalf", 1.0, "m", "altitude", "Height above sea level of model half levels"
+)
 OROG = Var("orog", 1.0, "m", "surface_altitude", "Surface Altitude")
 SFTLF = Var(
     "sftlf",
@@ -203,10 +290,29 @@ SFTLF = Var(
 )
 FX_UNITS = {"HSURF": "m", "lsm": "(0 - 1)"}
 SOURCES = {
-    "1hr/point": POINT_2D,
+    "1hr/point": {**POINT_2D, **POINT_3D},
     "1hr/mean": MEAN_1H,
     "day/max": DAY_MAX,
     "day/min": DAY_MIN,
+}
+
+
+def _sources(dom: Domain, group: str) -> dict[str, Src]:
+    """The DWD variables of *group*; EU has no 3D fields."""
+    if dom.three_d:
+        return SOURCES[group]
+    return {k: v for k, v in SOURCES[group].items() if k not in POINT_3D}
+
+
+VERTICAL = {
+    "generalVerticalLayer": (
+        "lev",
+        "model full level number (1 = model top, 120 = lowest level)",
+    ),
+    "generalVertical": (
+        "ilev",
+        "model half level number (1 = model top, 121 = surface)",
+    ),
 }
 INDEX = "{path}.{short_hash}.idx"
 
@@ -220,16 +326,19 @@ def _months(start: datetime, end: datetime) -> list[tuple[int, int]]:
     return out
 
 
-def files(group: str, start: datetime, end: datetime) -> list[str]:
+def files(
+    group: str, start: datetime, end: datetime, store: dict[str, Any] | None = None
+) -> list[str]:
     """One file per variable and month; the constant file for ``1hr/point``."""
+    dom = _domain(store)
     out = []
-    for var in SOURCES[group]:
+    for var in _sources(dom, group):
         for year, month in _months(start, end):
-            name = f"ICON-DREAM-EU_{year:04d}{month:02d}_{var}_hourly.grb"
-            out.append(f"{BASE}/hourly/{var}/{name}")
+            name = f"{dom.prefix}_{year:04d}{month:02d}_{var}_hourly.grb"
+            out.append(f"{dom.base}/hourly/{var}/{name}")
     if group == "1hr/point":
         # fixed fields; needed by every task, so the raw cleanup never deletes it
-        out.append(f"{BASE}/{CONSTANT_FILE}")
+        out.append(dom.constant_url)
     return out
 
 
@@ -242,14 +351,13 @@ def _convert(da: xr.DataArray, original: str, out: Var) -> xr.DataArray:
     attrs = {"units": out.units, "long_name": out.long_name, "original_name": original}
     if out.standard_name:
         attrs["standard_name"] = out.standard_name
-    attrs["source_grid"] = SOURCE_GRID
     result = da.astype("float32").rename(out.name)
     result.attrs, result.encoding = attrs, {}
     return result
 
 
 def _month_of(path: Path) -> Any:
-    """Return the month of ``ICON-DREAM-EU_<YYYYMM>_<VAR>_hourly.grb``."""
+    """Return the month of ``ICON-DREAM-<domain>_<YYYYMM>_<VAR>_hourly.grb``."""
     import pandas as pd
 
     return pd.Period(path.name.split("_")[1], freq="M")
@@ -269,16 +377,23 @@ def _open_grib(path: Path, src: Src) -> tuple[xr.Dataset, xr.DataArray]:
     units = str(da.attrs.get("units", "")).replace("**", "")  # GRIB: "m s**-1"
     if units != src.units:
         raise ValueError(f"{path.name}: units {units!r}, expected {src.units!r}")
-    if da.attrs.get("GRIB_numberOfPoints") not in (None, CELLS):
-        raise ValueError(f"{path.name}: {da.attrs.get('GRIB_numberOfPoints')} points")
     return ds, da
 
 
 def _flatten(da: xr.DataArray, times: Any) -> xr.DataArray:
-    """(time, step, values) to (time, cell) with *times* (C order)."""
+    """(time, step, [z,] values) to (time, [z,] cell) with *times* (C order)."""
     da = da.stack(_t=("time", "step"))
-    da = da.transpose("_t", "values")
-    da = da.drop_vars(list(da.coords)).rename({"_t": "time", "values": "cell"})
+    da = da.transpose(
+        "_t", *[d for d in da.dims if d not in ("_t", "values")], "values"
+    )
+    da = da.drop_vars([c for c in da.coords if c not in VERTICAL]).rename(
+        {"_t": "time", "values": "cell"}
+    )
+    for old, (new, long_name) in VERTICAL.items():
+        if old in da.dims:
+            da = da.rename({old: new})
+            attrs = {"long_name": long_name, "axis": "Z", "positive": "down"}
+            da = da.assign_coords({new: (new, da[new].values.astype("int32"), attrs)})
     return da.assign_coords(time=times).sortby("time")
 
 
@@ -328,7 +443,7 @@ def _open_extreme(path: Path, var: str, src: Src) -> xr.DataArray:
 
 
 def _open_one(path: Path, var: str, src: Src) -> xr.DataArray:
-    """Return one variable-month on (time, cell), clipped to its month."""
+    """Return one variable-month on (time, [z,] cell), clipped to its month."""
     import numpy as np
     import xarray as xr
 
@@ -361,6 +476,49 @@ def _open_one(path: Path, var: str, src: Src) -> xr.DataArray:
     return _convert(da.sel(time=slice(first, last)), var, src.out)
 
 
+def _open_heights(path: Path) -> list[xr.DataArray]:
+    """Return zg (lev 111..120) and zghalf (ilev 111..121) from HHL, no time."""
+    import numpy as np
+    import xarray as xr
+
+    ds = xr.open_dataset(
+        path,
+        engine="cfgrib",
+        backend_kwargs={
+            "indexpath": INDEX,
+            "filter_by_keys": {"typeOfLevel": "generalVertical"},
+        },
+    )
+    hhl = ds["HHL"]
+    if str(hhl.attrs.get("units")) != "m":
+        raise ValueError(f"{path.name}: HHL units {hhl.attrs.get('units')!r}")
+    hhl = (
+        hhl.drop_vars([c for c in hhl.coords if c != "generalVertical"])
+        .rename({"values": "cell", "generalVertical": "ilev"})
+        .sel(ilev=slice(111, 121))
+    )
+    z = {"axis": "Z", "positive": "down"}
+    half = hhl.assign_coords(
+        ilev=(
+            "ilev",
+            hhl["ilev"].values.astype("int32"),
+            {"long_name": VERTICAL["generalVertical"][1], **z},
+        )
+    )
+    values = 0.5 * (
+        half.isel(ilev=slice(0, 10)).values + half.isel(ilev=slice(1, 11)).values
+    )
+    lev = np.arange(111, 121, dtype="int32")
+    full = xr.DataArray(
+        values,
+        dims=("lev", "cell"),
+        coords={
+            "lev": ("lev", lev, {"long_name": VERTICAL["generalVerticalLayer"][1], **z})
+        },
+    )
+    return [_convert(full, "HHL", ZG), _convert(half, "HHL", ZGHALF)]
+
+
 def _open_fx(path: Path) -> list[xr.DataArray]:
     """Return orog (HSURF, m) and sftlf (lsm, fraction to %), no time."""
     import xarray as xr
@@ -380,22 +538,27 @@ def _open_fx(path: Path) -> list[xr.DataArray]:
     return out
 
 
-def open_files(paths: list[str], group: str) -> xr.Dataset:
-    """Return the variables of *group* on (time, cell); static ones without time."""
+def open_files(
+    paths: list[str], group: str, store: dict[str, Any] | None = None
+) -> xr.Dataset:
+    """Return the variables of *group* on (time, [z,] cell); static ones no time."""
     import xarray as xr
 
+    dom = _domain(store)
     constant = [Path(p) for p in paths if p.endswith(CONSTANT_FILE)]
     by_var: dict[str, list[Path]] = {}
     for p in paths:
         if not p.endswith(CONSTANT_FILE):
             by_var.setdefault(Path(p).parent.name, []).append(Path(p))
     fields = []
-    for var, src in SOURCES[group].items():
+    for var, src in _sources(dom, group).items():
         if var not in by_var:
             continue  # missing on the server: the runner fills whole steps with NaN
         parts = [_open_one(p, var, src) for p in sorted(by_var[var], key=_month_of)]
         fields.append(xr.concat(parts, dim="time") if len(parts) > 1 else parts[0])
     for path in constant:
+        if dom.three_d:
+            fields.extend(_open_heights(path))
         fields.extend(_open_fx(path))
     ds = xr.merge(fields, join="outer", compat="override")
     if "rsdsdir" in ds and "rsdsdif" in ds:
@@ -407,27 +570,41 @@ def open_files(paths: list[str], group: str) -> xr.Dataset:
             "original_name": "ASWDIR_S + ASWDIFD_S",
         }
         ds["rsds"] = rsds
-    ds.attrs = {"source_grid_uuid": GRID_UUID}
+    if "cell" in ds.dims and ds.sizes["cell"] != dom.cells:
+        raise ValueError(f"{dom.prefix}: {ds.sizes.get('cell')} cells, not {dom.cells}")
+    for name in ds.data_vars:
+        ds[name].attrs["source_grid"] = dom.source_grid
+    ds.attrs = {"source_grid_uuid": dom.grid_uuid}
     return ds
 
 
-def grid(group: str, sample: xr.Dataset, fetch: Callable[[str], str]) -> xr.Dataset:
+def grid(
+    group: str,
+    sample: xr.Dataset,
+    fetch: Callable[[str], str],
+    store: dict[str, Any] | None = None,
+) -> xr.Dataset:
     """ICON cell centres and triangle vertices (radians), dim ``cell``."""
     import xarray as xr
 
-    with xr.open_dataset(fetch(GRID_URL)) as g:
+    dom = _domain(store)
+    with xr.open_dataset(fetch(dom.grid_url)) as g:
         uuid = str(g.attrs.get("uuidOfHGrid", "")).replace("-", "")
-        if uuid != GRID_UUID:
-            raise ValueError(f"grid file uuid {uuid} is not {GRID_UUID}")
+        if uuid != dom.grid_uuid:
+            raise ValueError(f"grid file uuid {uuid} is not {dom.grid_uuid}")
         return g[["clon", "clat", "clon_vertices", "clat_vertices"]].load()
 
 
 def cell_area(
-    group: str, sample: xr.Dataset, fetch: Callable[[str], str]
+    group: str,
+    sample: xr.Dataset,
+    fetch: Callable[[str], str],
+    store: dict[str, Any] | None = None,
 ) -> xr.DataArray:
     """Cell areas from the grid file."""
     import xarray as xr
 
-    with xr.open_dataset(fetch(GRID_URL)) as g:
+    dom = _domain(store)
+    with xr.open_dataset(fetch(dom.grid_url)) as g:
         area: xr.DataArray = g["cell_area"].load()
         return area

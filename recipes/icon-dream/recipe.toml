@@ -1,17 +1,17 @@
 schema = 1
 
 [recipe]
-name = "icon-dream-global"
-title = "ICON-DREAM-Global reanalysis on HEALPix (derived from DWD ICON-DREAM-Global v1)"
+name = "icon-dream"
+title = "ICON-DREAM reanalyses on HEALPix (derived from DWD ICON-DREAM v1: Global, and the European nest EU)"
 status = "draft"
 maintainers = ["antarcticrainforest"]
 
 [source]
-description = "ICON-DREAM-Global v1, Deutscher Wetterdienst (DWD)"
+description = "ICON-DREAM v1 of the Deutscher Wetterdienst (DWD): ICON-DREAM-Global (ICON R03B07, about 13 km) and its European nest ICON-DREAM-EU (ICON R03B08, about 6.5 km)"
 institution = "Deutscher Wetterdienst (DWD)"
-url = "https://opendata.dwd.de/climate_environment/REA/ICON-DREAM-Global/"
+url = "https://opendata.dwd.de/climate_environment/REA/"
 references = "Valmassoi et al. (2025), doi:10.5676/dwd/icon-dream_v1"
-citation = "Valmassoi et al. (2025): ICON-DREAM-Global reanalysis, Deutscher Wetterdienst (DWD), https://doi.org/10.5676/dwd/icon-dream_v1"
+citation = "Valmassoi et al. (2025): ICON-DREAM: ICON-Dual resolution Reanalysis for Emulators, Applications and Monitoring, v1.0, Deutscher Wetterdienst (DWD), https://doi.org/10.5676/dwd/icon-dream_v1"
 doi = "10.5676/dwd/icon-dream_v1"
 resolution_deg = 0.12
 
@@ -23,11 +23,12 @@ conditions = "CC BY 4.0 (DWD REA terms of use, https://opendata.dwd.de/climate_e
 
 [display]                         # how it looks on the website
 title = "ICON-DREAM"
-summary = "Global reanalysis of the German weather service (DWD) with the ICON model. Hourly and daily."
+summary = "Reanalysis of the German weather service (DWD) with the ICON model: ICON-DREAM-Global at about 13 km, and ICON-DREAM-EU at about 6.5 km over Europe, nested in Global. Hourly and daily, from 2010."
 docs = "https://doi.org/10.5676/dwd/icon-dream_v1"
 
 [display.picture]
 # Sunlight at the ground: clouds are dark.
+store = "icon-dream-global-v1"
 group = "1hr/mean"
 variable = "rsds"
 time = "2018-09-12T15:00"
@@ -54,6 +55,44 @@ data_type = "reanalysis"
 level_type = ["2d", "ml"]
 bbox = [0.0, 360.0, -90.0, 90.0]
 
+[store.run]
+[store.run.attrs]
+title = "ICON-DREAM-Global reanalysis on HEALPix (derived from DWD ICON-DREAM-Global v1)"
+
+[store.run.check_vars]
+"1hr/point" = ["tas", "psl", "clt", "ta", "hus", "tke"]
+
+[[store]]
+kind = "reanalysis"
+realm = "atmos"
+institute = "dwd"
+product = "icon-dream"
+name = "icon-dream-eu-v1"
+wp = 1
+groups = ["1hr/point", "1hr/mean", "day/max", "day/min", "fx/point"]
+finest_level = 10
+size_tb = 2.0
+published = false
+
+[store.facets]
+institute = "DWD"
+model = "ICON-DREAM-EU"
+experiment = "v1"
+data_type = "reanalysis"
+level_type = "2d"
+bbox = [-24.7, 63.7, 28.9, 71.1]
+domain = "EU"
+
+[store.run]
+task_steps = 64                   # fewer S3 objects than 16
+sparse_block_level = 4            # store whole level-4 blocks touched by the domain
+
+[store.run.attrs]
+title = "ICON-DREAM-EU reanalysis on HEALPix (derived from DWD ICON-DREAM-EU v1; regional, sparse)"
+
+[store.run.check_vars]
+"1hr/point" = ["tas", "psl", "clt"]
+
 [run]
 provider = "DWD"
 derived_note = "Datenbasis: Deutscher Wetterdienst, auf HEALPix umgerechnet (konservativ gemittelt)."
@@ -65,7 +104,6 @@ download_threads = 2              # DWD opendata answers 503 from about 6 connec
 "day/min" = "2d"
 
 [run.check_vars]
-"1hr/point" = ["tas", "psl", "clt", "ta", "hus", "tke"]
 "1hr/mean" = ["pr", "rsds", "evspsbl"]
 "day/max" = ["tasmax", "wsgsmax"]
 "day/min" = ["tasmin"]
