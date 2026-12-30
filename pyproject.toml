@@ -82,7 +82,7 @@ legacy = ["eerie", "era5", "nextgems", "orcestra"]
 [tool.ruff]
 line-length = 88
 target-version = "py311"
-extend-exclude = ["recipes"]
+extend-exclude = ["recipes", "examples"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "D", "S"]

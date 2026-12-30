@@ -6,6 +6,7 @@ the `justfile`.
 
 New here? The [wiki](https://github.com/freva-org/waterpark-recipes/wiki) has the short version, with
 [recipe examples](https://github.com/freva-org/waterpark-recipes/wiki/Recipe-examples),
+[the recipe.toml file explained](https://github.com/freva-org/waterpark-recipes/wiki/The-recipe-toml-file),
 [working with agents](https://github.com/freva-org/waterpark-recipes/wiki/Working-with-agents) and
 [keeping datasets up to date](https://github.com/freva-org/waterpark-recipes/wiki/Keeping-datasets-up-to-date).
 

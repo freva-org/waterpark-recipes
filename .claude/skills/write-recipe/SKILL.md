@@ -39,6 +39,10 @@ disagree, they are right.
 
 ## Examples to copy from
 
+`examples/cmorph-cdr` and `examples/oras5` are these two recipes with
+comments on every part; read them first.
+
+
 - `cmorph-cdr`: anonymous HTTP, two groups on different levels (`levels`).
 - `gpm-imerg`: Earthdata login, mirrors per time range, `host_limits`.
 - `ceres-syn1deg`: file names from a catalogue search cached in

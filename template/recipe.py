@@ -5,6 +5,10 @@ the pyramid, chunking, attributes and writing are the same for all datasets and
 do not belong here.
 """
 
+# Skeletons for common cases (time stamps, units, logins, several stores):
+#   https://github.com/freva-org/waterpark-recipes/wiki/Recipe-examples
+# Two real recipes with comments: examples/ in this repository.
+
 from __future__ import annotations
 
 from datetime import datetime
