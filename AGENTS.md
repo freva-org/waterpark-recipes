@@ -75,6 +75,8 @@ Easy to get wrong:
 - Never commit keys, passwords or personal paths. This repository is public.
 - Never add a name to the `legacy` list, or loosen a check, to make a recipe
   pass.
+- Never edit the table of datasets in `README.md`: it is written from the
+  recipes after every merge (`recipes table`).
 
 ## Ask a person when
 
@@ -109,6 +111,6 @@ the website of Waterpark does not use it. Its output is not committed.
 
 The checks are in `src/recipe_tools`, the runner in `src/recipe_runner`, the
 tests in `tests`. A new rule needs a test
-that breaks it. If you change a rule, change `docs/` and `template/` in the same
-commit. If you rename or add a field that people see on the website (`[display]`,
+that breaks it. If you change a rule, change `docs/`, `template/` and the pages in `wiki/`
+(the wiki, written for people: short, plain words) in the same commit. If you rename or add a field that people see on the website (`[display]`,
 licence, source), change `src/recipe_tools/drs.py` too.

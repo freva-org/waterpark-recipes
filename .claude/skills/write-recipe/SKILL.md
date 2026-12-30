@@ -43,7 +43,8 @@ disagree, they are right.
 - `gpm-imerg`: Earthdata login, mirrors per time range, `host_limits`.
 - `ceres-syn1deg`: file names from a catalogue search cached in
   `$RECIPE_CACHE`, HDF4.
-- `icon-dream-global`: GRIB on an unstructured grid (`grid`, `cell_area`),
+- `icon-dream`: GRIB on an unstructured grid (`grid`, `cell_area`), two
+  domains from one code (`store=`),
   de-accumulation, daily extremes, fixed fields in `fx/point`.
 - `nukleus`: many stores from one recipe (`store=`), local files read in place,
   `times=`, sparse regional stores (`sparse_block_level`).
