@@ -185,13 +185,18 @@ def test_other_grid():
 
 def test_healpix_regional_and_global():
     cells = np.arange(12 * 4**5)
-    lon, lat = nested.healpix_to_lonlat(cells, 5)
+    lon, lat = nested.healpix_to_lonlat(cells, 5, ellipsoid="WGS84")
     ds = xr.Dataset({"v": ("cell", lat)}, coords={"cell": cells})
     values, _ = card._healpix(ds, ["v"], 5, LON, LAT)
     assert np.abs(values - LAT).max() < 2
     some = ds.isel(cell=lat > 0)
     values, _ = card._healpix(some, ["v"], 5, LON, LAT)
     assert np.isfinite(values).tolist() == [True, False, True, True]
+    # On a sphere the cells would be 14 km off, four of them at level 11.
+    fine = nested.lonlat_to_healpix([11.0], [48.0], 11, ellipsoid="WGS84")
+    part = xr.Dataset({"v": ("cell", [1.0])}, coords={"cell": fine.astype("int64")})
+    values, _ = card._healpix(part, ["v"], 11, np.array([11.0]), np.array([48.0]))
+    assert values.tolist() == [1.0]
 
 
 def test_card_from_source(recipe, capsys):
@@ -215,7 +220,7 @@ def test_card_from_source(recipe, capsys):
 def test_card_from_store(recipe, tmp_path):
     level = 5
     cells = np.arange(12 * 4**level)
-    lon, lat = nested.healpix_to_lonlat(cells, level)
+    lon, lat = nested.healpix_to_lonlat(cells, level, ellipsoid="WGS84")
     time = np.array(["2019-09-01T12:00"], "datetime64[ns]")
     ds = xr.Dataset(
         {"pr": (("time", "cell"), rain(lon, lat)[None].astype("float32"))},
