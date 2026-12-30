@@ -311,7 +311,7 @@ def _check_run(table: object, where: str, groups: set[str], report: Report) -> N
                     f"[{spot}] '{key}' must be a multiple of {CHUNK_TIME} (the chunk)"
                 )
         elif key == "check_weight":
-            ok = isinstance(value, str) and value.strip()
+            ok = isinstance(value, str) and bool(value.strip())
             if isinstance(value, dict):
                 ok = all(isinstance(v, str) and v.strip() for v in value.values())
             if not ok:
