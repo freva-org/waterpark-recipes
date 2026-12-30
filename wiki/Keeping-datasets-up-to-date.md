@@ -10,6 +10,42 @@ geostationary satellite adds a scan every ten minutes. Others are finished
 growing ones, new time steps should appear on the hub without anyone starting
 a job by hand.
 
+## Two ways
+
+| | **The provider keeps it up to date** (preferred) | **The Waterpark team keeps it up to date** |
+|---|---|---|
+| who converts the first store | the provider, with the runner from this repository | the team |
+| who adds new time steps | the provider, on their own schedule | the team, with the daily job below |
+| where it is written | the provider's folder in the staging area | the staging area |
+| who publishes | the team's publish step, after `check-append` | the same |
+| access needed | a key for the provider's staging folder | none for the provider |
+| good for | providers who produce the data anyway and know when new data is ready | data anyone can download |
+
+The provider knows best when new data is complete, and keeps the work close to
+the data. So where a provider can run the conversion, that is the better
+route. Say which way you want in the issue for the dataset.
+
+### When the provider keeps it up to date
+
+1. **Agree in the issue.** The team arranges access: a key for one folder in
+   the staging area, for this dataset only. It allows writing there and nothing
+   else, in particular not the hub. Keys are renewed from time to time.
+2. **Convert the first store** with the recipe and the runner (`recipes run`),
+   into the staging folder. The team checks it and publishes it.
+3. **Add new time steps** with the same update job as below, run on the
+   provider's machines (cron, `scrontab` or any scheduler). It writes only the
+   new pieces into the staging folder and runs `recipes check-append` itself.
+4. **Publish.** The team's publish step runs the check again and copies only
+   what it lists. The provider never writes to the hub, so a mistake cannot
+   change published data.
+
+If the provider stops, the team can take over: the recipe is the same.
+
+### When the team keeps it up to date
+
+The team runs the daily job below for every recipe that has a `[run.update]`
+table.
+
 ## Today
 
 A store is converted for the time range in `[run.time]` of its recipe. To add
@@ -17,9 +53,9 @@ months, someone changes the end of that range and runs the conversion again.
 This works, but someone has to remember it, and nothing checks that the new
 run only adds.
 
-## The idea: one small update job per dataset
+## The update job
 
-The same steps for every dataset, run on a schedule:
+The same steps for every dataset and for both ways, run on a schedule:
 
 | Step | What it does |
 |---|---|
@@ -93,3 +129,4 @@ hour (such as Himawari) can get a second, hourly entry.
    ([staging](https://github.com/freva-org/waterpark-recipes/blob/main/docs/staging.md)).
 3. `--due`: read `[run.update]` and the stores' last time steps.
 4. The `scrontab` entry, a service account to run it, and the mail.
+5. For providers: keys per staging folder, and a way to renew them.
