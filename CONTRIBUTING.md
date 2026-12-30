@@ -70,8 +70,10 @@ from the team looks at
 We run a short test first and ask you to look at the result. Then we run the
 full conversion and publish it.
 
-If only you can reach the source files, you can run the conversion yourself. You
-then get a key for one folder in a staging area, not for the hub. See
+You can also run the conversion yourself, and keep the dataset up to date
+yourself. That is the best case if you produce the data, and the only way if
+only you can reach the files. You then get a key for one folder in a staging
+area, not for the hub. Say which way you want in the issue. See
 [docs/staging.md](docs/staging.md).
 
 ## Changing a recipe later

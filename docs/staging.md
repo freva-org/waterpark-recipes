@@ -19,6 +19,7 @@ recipe  -->  staging area  -->  check  -->  publish  -->  hub
 |---|---|---|
 | **Normal case** | the Waterpark team | contributor: none |
 | **Only you can reach the source files** | you | a key for one staging folder, valid for a limited time |
+| **You keep the dataset up to date** | you, also for new time steps later | a key for one staging folder, renewed while you update |
 
 There is one staging area, whatever storage the data ends up on. So there is
 only one place to give access to, and contributors do not need to know where a

@@ -38,7 +38,8 @@ just new my-dataset
 names and units (for example precipitation as a rate in `kg m-2 s-1`), missing
 values as NaN, and the time at the start of each interval for means. Everything
 after that (the new grid, the levels, compression, upload) is the same for every
-dataset and is not part of your recipe.
+dataset and is not part of your recipe. [Recipe examples](Recipe-examples) has skeletons
+to copy.
 
 **5. Try it.** Open a few time steps with your two functions and compare them
 with the source: a few values, a mean, the time stamps. Then draw the picture
@@ -56,8 +57,9 @@ sense?
 run it. Then someone from the team looks at the licence, the names, units and
 time stamps, and the code.
 
-**7. We convert and publish.** We convert a few days first and ask you to look
-at the result. Then we convert everything and publish it. The dataset appears
+**7. Convert and publish.** Either we convert, or you do (see below). A few
+days come first, and both of us look at the result. Then everything is converted
+and published. The dataset appears
 in the [Data Browser and STAC Browser](https://waterpark.dkrz.de) after the
 next crawl (twice a day), and in the list in the README after the merge.
 
@@ -67,9 +69,11 @@ next crawl (twice a day), and in the list in the README after the merge.
   is public.
 - **Never make up** a licence, citation, DOI or unit. If you cannot find it,
   leave `TODO`: the check fails on every `TODO` until someone fills it in.
-- **Only you can reach the files?** You can run the conversion yourself and get
-  a key for one folder in a staging area (not for the hub). See
-  [staging](https://github.com/freva-org/waterpark-recipes/blob/main/docs/staging.md).
+- **You can convert it yourself, and keep it up to date?** That is the best
+  case: you know when new data is ready. Say so in the issue; we arrange a key
+  for one folder in the staging area (not for the hub). You write there, we
+  check and publish. See [Keeping datasets up to date](Keeping-datasets-up-to-date)
+  and [staging](https://github.com/freva-org/waterpark-recipes/blob/main/docs/staging.md).
 - **Examples to copy from:** start from `template/`. Good examples are
   `cmorph-cdr` (simple download), `gpm-imerg` (needs a login), `icon-dream` (an
   unusual grid, two stores from one recipe), `nukleus` (many stores, regional).

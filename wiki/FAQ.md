@@ -5,8 +5,9 @@ No. You write the recipe on your own computer and open a pull request. The team
 converts the data.
 
 **My data is only on my institute's computer. Can I still add it?**
-Yes. You can run the conversion yourself and upload to a staging folder for
-which you get a key. The team checks it and publishes it. See
+Yes. You run the conversion yourself and write to a staging folder for which
+you get a key. The team checks it and publishes it. This is also the best way
+if you produce the data and want to keep it up to date. See
 [staging](https://github.com/freva-org/waterpark-recipes/blob/main/docs/staging.md).
 
 **How large can a dataset be?**
@@ -35,8 +36,9 @@ takes from hours to days. The dataset shows up in the catalogue at the next
 crawl after it is written (twice a day).
 
 **Can I add more time steps later?**
-Yes, that is the one change allowed to a published store. See
-[Keeping datasets up to date](Keeping-datasets-up-to-date).
+Yes, that is the one change allowed to a published store. Either you add them
+yourself (we arrange a key for your staging folder), or we do it on a schedule.
+Say which in the issue. See [Keeping datasets up to date](Keeping-datasets-up-to-date).
 
 **Can an agent write the whole recipe?**
 Most of it, yes. You check the licence, the units and the picture yourself. See
