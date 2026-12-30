@@ -21,6 +21,9 @@ recipe  -->  staging area  -->  check  -->  publish  -->  hub
 | **Only you can reach the source files** | you | a key for one staging folder, valid for a limited time |
 | **You keep the dataset up to date** | you, also for new time steps later | a key for one staging folder, renewed while you update |
 
+Keys are issued through a ticket: write to waterpark@support.dkrz.de with the
+number of the dataset's issue. Never post a key in an issue or pull request.
+
 There is one staging area, whatever storage the data ends up on. So there is
 only one place to give access to, and contributors do not need to know where a
 store ends up.
