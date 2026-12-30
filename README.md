@@ -19,9 +19,13 @@ access to our storage.**
 4. Run `just check` and open a pull request.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) goes through this step by step. The
-[wiki](https://github.com/freva-org/waterpark-recipes/wiki) explains it in plain words, with
-[examples to copy](https://github.com/freva-org/waterpark-recipes/wiki/Recipe-examples) and how to
-[work with agents](https://github.com/freva-org/waterpark-recipes/wiki/Working-with-agents).
+[wiki](https://github.com/freva-org/waterpark-recipes/wiki) explains it in plain words:
+
+- [every key of recipe.toml](https://github.com/freva-org/waterpark-recipes/wiki/The-recipe-toml-file), with examples
+- [code skeletons to copy](https://github.com/freva-org/waterpark-recipes/wiki/Recipe-examples)
+- [working with agents](https://github.com/freva-org/waterpark-recipes/wiki/Working-with-agents)
+
+Two real recipes with comments on every part are in [examples/](examples).
 
 ## What a recipe looks like
 

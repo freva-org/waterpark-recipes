@@ -89,6 +89,10 @@ Easy to get wrong:
 `eerie`, `era5`, `nextgems` and `orcestra` in `recipes/`.
 They are older than the recipe format. Start from `template/`.
 
+`examples/` holds commented copies of `recipes/cmorph-cdr` and `recipes/oras5`.
+Read them to learn the format. If you change one of these two recipes, change
+its copy in `examples/` too (same values and code, `tests/test_examples.py`).
+
 ## Not there yet
 
 Do not write code or documentation as if these existed:

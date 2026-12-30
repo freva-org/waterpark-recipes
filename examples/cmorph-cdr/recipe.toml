@@ -1,0 +1,107 @@
+# Example: the real recipe of recipes/cmorph-cdr, with comments.
+# A test keeps the values identical to recipes/cmorph-cdr/recipe.toml.
+#
+# Every table and key is explained in the wiki:
+#   https://github.com/freva-org/waterpark-recipes/wiki/The-recipe-toml-file
+# TOML itself (headers, lists, quotes) in section 1 of that page.
+
+# Must be the first line, before any [header].
+schema = 1
+
+# --- Who and what -------------------------------------------------------------
+# wiki: The-recipe-toml-file#3-recipe-the-recipe-itself
+[recipe]
+name = "cmorph-cdr"               # = the folder name
+# One line. Says that this is derived data; becomes the store's "title".
+title = "CMORPH CDR precipitation on HEALPix (derived from NOAA CDR CMORPH Version 1.0)"
+status = "draft"                  # draft -> active (published) -> retired
+maintainers = ["antarcticrainforest"]   # GitHub names to ask
+
+# --- The original data --------------------------------------------------------
+# Everything here is copied from the provider's own pages, never from memory.
+# wiki: The-recipe-toml-file#4-source-the-original-data
+[source]
+description = "NOAA CDR of CPC Morphing Technique (CMORPH) High Resolution Global Precipitation Estimates, Version 1.0, bias-adjusted (ADJ): 8 km 30 min and 0.25 deg daily"
+institution = "NOAA NCEP Climate Prediction Center (CPC), distributed by NOAA NCEI"
+url = "https://www.ncei.noaa.gov/data/cmorph-high-resolution-global-precipitation-estimates/access/"
+references = "Xie et al. (2017), J. Hydrometeorol. 18, 1617-1641, doi:10.1175/JHM-D-16-0168.1"
+# As the provider asks to be cited (NCEI's dataset page).
+citation = "Xie, P.; Joyce, R.; Wu, S.; Yoo, S.-H.; Yarosh, Y.; Sun, F.; Lin, R.; NOAA CDR Program (2019): NOAA Climate Data Record (CDR) of CPC Morphing Technique (CMORPH) High Resolution Global Precipitation Estimates, Version 1. NOAA National Centers for Environmental Information. https://doi.org/10.25921/w9va-q159"
+doi = "10.25921/w9va-q159"
+# 8 km = 0.0728 deg. The check suggests round(log2(58.6 / 0.0728)) = 10.
+resolution_deg = 0.0728
+
+# --- The terms ----------------------------------------------------------------
+# NOAA names no licence, so spdx = "other" and the conditions say what applies.
+# The evidence (link, date, quotes) is in LICENSE-DATA.md.
+# wiki: The-recipe-toml-file#5-licence-the-terms
+[licence]
+spdx = "other"
+name = "NOAA open data: no constraints on access or use (no named licence)"
+url = "https://doi.org/10.25921/w9va-q159"
+conditions = "No constraints on data access or use (NOAA CDR file attribute). NOAA requests attribution; it is not permissible to state or imply endorsement by or affiliation with NOAA; modified NOAA data must not be presented as original, unaltered NOAA data. NOAA and NCEI make no warranty and assume no liability for these data."
+
+# --- The website (optional) ---------------------------------------------------
+# wiki: The-recipe-toml-file#6-display-and-displaypicture-the-website-optional
+[display]                         # how it looks on the website
+title = "CMORPH"                  # the short name people know
+summary = "NOAA CMORPH precipitation from satellites, bias-adjusted, 60S to 60N. Every 30 minutes (from 8 km data) and daily, Version 1.0."
+docs = "https://doi.org/10.25921/w9va-q159"
+
+# What `just card cmorph-cdr` draws into card.webp. Pick a moment with
+# something to see.
+[display.picture]
+# Hurricane Dorian over the Bahamas.
+group = "30min/mean"
+variable = "pr"
+time = "2019-09-02T06:00"         # UTC, quoted
+view = [-98.1, -47.9, 14.4, 39.6] # lon min, lon max, lat min, lat max
+style = "rain"
+
+# --- The store: what ends up on the hub -----------------------------------------
+# One [[store]] block per store. The path is built from these keys:
+#   observations/atmos/gridded/satellite/noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr
+# wiki: The-recipe-toml-file#7-store-what-ends-up-on-the-hub
+[[store]]
+kind = "observations"             # observations | reanalysis | regional | global
+realm = "atmos"                   # atmos | ocean | land | seaice | coupled
+form = "gridded"                  # observations only: gridded | in-situ
+platform = "satellite"            # observations only, see the wiki for the list
+institute = "noaa-cpc"            # path part: lowercase, digits, hyphens
+product = "cmorph"                # path part
+name = "cmorph-cdr-v1-0"          # <product>-<variant>-<source version>, no -wpN
+wp = 1                            # our conversion number; a change of written data -> 2
+# <frequency>/<method>: half-hourly and daily means.
+groups = ["30min/mean", "day/mean"]
+finest_level = 10                 # HEALPix level, ~6 km
+size_tb = 2.6                     # estimate, all levels
+published = false                 # only maintainers set this to true
+
+# Search terms, written the way people know them (NOAA-CPC, not noaa-cpc).
+# Keys below this header belong to the facets until the next header.
+# wiki: The-recipe-toml-file#storefacets-search-terms
+[store.facets]
+institute = "NOAA-CPC"
+model = "CMORPH"                  # for observations: the product
+experiment = "cdr-v1.0"           # for observations: the version
+data_type = "observations"
+level_type = "2d"                 # surface fields only
+bbox = [0.0, 360.0, -60.0, 60.0]  # decimals (0.0, not 0): CMORPH covers 60S-60N
+
+# --- How the conversion runs (optional to propose, needed to run) ----------------
+# A top-level [run] applies to all stores; [store.run] inside a [[store]] to
+# that store only.
+# wiki: The-recipe-toml-file#8-run-how-the-conversion-runs-optional
+[run]
+provider = "NOAA"                 # "Derived data, not the original NOAA product: ..."
+task_workers = 4                  # NOAA S3: 2x faster per element than 1
+keepbits = { pr = 7 }             # bit rounding: 7 mantissa bits for pr (the floor)
+# Compare the global mean with the source after writing.
+check_vars = { "30min/mean" = ["pr"], "day/mean" = ["pr"] }
+levels = { "day/mean" = 8 }       # the daily files are on 0.25 deg
+
+# First and last time step of every group, both included, quoted. Means are
+# stamped at the start of the interval, so the last half hour is 23:30.
+[run.time]
+"30min/mean" = ["1998-01-01T00:00", "2025-12-31T23:30"]
+"day/mean" = ["1998-01-01", "2025-12-31"]

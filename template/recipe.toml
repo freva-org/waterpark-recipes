@@ -1,13 +1,21 @@
-# Everything about the dataset that is not code. The fields are explained in
-# docs/recipe-format.md. Replace every TODO; `just check` finds the ones left.
+# Everything about the dataset that is not code. Replace every TODO;
+# `just check` finds the ones left.
+#
+# Every table and key, with examples:
+#   https://github.com/freva-org/waterpark-recipes/wiki/The-recipe-toml-file
+# Two real recipes, commented part by part: examples/ in this repository.
+# Reference: docs/recipe-format.md
 schema = 1
 
+# wiki: The-recipe-toml-file#3-recipe-the-recipe-itself
 [recipe]
 name = "TODO"                     # the folder name
 title = "TODO"                    # one line
 status = "draft"                  # draft | active | retired
 maintainers = ["TODO"]            # GitHub names
 
+# From the provider's own pages, never from memory.
+# wiki: The-recipe-toml-file#4-source-the-original-data
 [source]
 description = "TODO"              # source product with version
 institution = "TODO"              # who produced the source
@@ -17,13 +25,16 @@ citation = "TODO"                 # as the provider asks for it
 # doi = "10.xxxx/xxxx"
 resolution_deg = 0.25             # leave out for in-situ data
 
+# The evidence (link, date, quotes) goes into LICENSE-DATA.md.
+# wiki: The-recipe-toml-file#5-licence-the-terms
 [licence]
 spdx = "TODO"                     # e.g. CC-BY-4.0, or "other"
 name = "TODO"
 url = "TODO"                      # the provider's own terms
 conditions = "TODO"               # in one sentence
 
-# How it looks on the website, all optional. See docs/recipe-format.md.
+# How it looks on the website, all optional.
+# wiki: The-recipe-toml-file#6-display-and-displaypicture-the-website-optional
 # [display]
 # title = "CMORPH"                # the name people know
 # summary = "..."                 # what it is, in one or two sentences
@@ -35,6 +46,7 @@ conditions = "TODO"               # in one sentence
 # view = "globe"                  # or [lon min, lon max, lat min, lat max]
 
 # One block per store. The public path is built from these fields.
+# wiki: The-recipe-toml-file#7-store-what-ends-up-on-the-hub
 [[store]]
 kind = "observations"             # observations | reanalysis | regional | global
 realm = "atmos"                   # atmos | ocean | land | seaice | coupled
@@ -49,6 +61,7 @@ finest_level = 8                  # leave out for in-situ data
 size_tb = 0.0                     # estimate, all levels
 published = false                 # set by the maintainers
 
+# wiki: The-recipe-toml-file#storefacets-search-terms
 [store.facets]                    # search terms, as people know them
 institute = "TODO"
 model = "TODO"
@@ -56,7 +69,8 @@ experiment = "TODO"
 level_type = "2d"
 bbox = [0.0, 360.0, -90.0, 90.0]  # lon min, lon max, lat min, lat max
 
-# Optional: what the conversion program needs, see docs/recipe-format.md.
+# Optional: what the conversion program needs.
+# wiki: The-recipe-toml-file#8-run-how-the-conversion-runs-optional
 # [run]
 # provider = "NOAA"               # short name of the provider
 # keepbits = { pr = 7 }           # bit rounding, at least 7 bits

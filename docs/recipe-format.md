@@ -3,7 +3,10 @@
 ## `recipe.toml`
 
 `just check` finds missing fields, unknown fields and every `TODO` you left.
-Start from [`template/recipe.toml`](../template/recipe.toml).
+Start from [`template/recipe.toml`](../template/recipe.toml). The same with
+explanations and examples for people new to it: the wiki page
+[The recipe.toml file](https://github.com/freva-org/waterpark-recipes/wiki/The-recipe-toml-file); two real recipes with
+comments: [`examples/`](../examples).
 
 ### `[recipe]`
 
