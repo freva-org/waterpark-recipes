@@ -111,6 +111,7 @@ the website of Waterpark does not use it. Its output is not committed.
 
 The checks are in `src/recipe_tools`, the runner in `src/recipe_runner`, the
 tests in `tests`. A new rule needs a test
-that breaks it. If you change a rule, change `docs/`, `template/` and the pages in `wiki/`
-(the wiki, written for people: short, plain words) in the same commit. If you rename or add a field that people see on the website (`[display]`,
+that breaks it. If you change a rule, change `docs/` and `template/` in the same
+commit, and say in the pull request which [wiki](https://github.com/freva-org/waterpark-recipes/wiki) pages need the same
+change (the wiki is edited in GitHub, not in this repository). If you rename or add a field that people see on the website (`[display]`,
 licence, source), change `src/recipe_tools/drs.py` too.

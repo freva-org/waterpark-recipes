@@ -1,0 +1,33 @@
+name: README table
+
+# After a merge to main: the table of datasets in the README is made again from
+# the recipes. Contributors do not run anything for this.
+on:
+  push:
+    branches: [main]
+    paths: ["recipes/**", "src/recipe_tools/table.py", "README.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+jobs:
+  readme-table:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - name: write the table
+        run: uv run recipes table --write README.md
+      - name: commit it if it changed
+        run: |
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "README: update the table of datasets" README.md
+          git push
+
