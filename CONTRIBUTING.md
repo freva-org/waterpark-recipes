@@ -78,7 +78,8 @@ full conversion and publish it.
 You can also run the conversion yourself, and keep the dataset up to date
 yourself. That is the best case if you produce the data, and the only way if
 only you can reach the files. You then get a key for one folder in a staging
-area, not for the hub. Say which way you want in the issue. See
+area, not for the hub: say which way you want in the issue, then write to
+waterpark@support.dkrz.de with the issue number for the key. See
 [docs/staging.md](docs/staging.md).
 
 ## Changing a recipe later

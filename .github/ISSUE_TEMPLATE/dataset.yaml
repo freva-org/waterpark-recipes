@@ -39,8 +39,9 @@ body:
     attributes:
       label: Who converts it and keeps it up to date?
       description: >-
-        If you do it yourself, we arrange a key for one folder in our staging
-        area. You write there, we check and publish.
+        If you do it yourself, you get a key for one folder in our staging
+        area: write to waterpark@support.dkrz.de with the number of this
+        issue. You write there, we check and publish.
       options:
         - I convert it and add new time steps myself (I need access)
         - I convert it once, the Waterpark team adds new time steps
