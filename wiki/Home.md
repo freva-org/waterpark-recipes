@@ -14,6 +14,7 @@ recipe, we review it, convert the data and publish it.
 | Page | For whom | What is in it |
 |---|---|---|
 | [Adding a dataset](Adding-a-dataset) | everyone | the steps from an idea to a published dataset |
+| [Recipe examples](Recipe-examples) | everyone | code to copy: downloads, units, time stamps, several stores, caches, updates |
 | [Working with agents](Working-with-agents) | everyone | how to let a coding agent write most of a recipe, and what you check yourself |
 | [How a dataset is processed](How-a-dataset-is-processed) | everyone | what happens to the data after your recipe is merged |
 | [The rules](The-rules) | everyone | names, versions, and why published data never changes |

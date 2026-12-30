@@ -38,7 +38,8 @@ just new my-dataset
 names and units (for example precipitation as a rate in `kg m-2 s-1`), missing
 values as NaN, and the time at the start of each interval for means. Everything
 after that (the new grid, the levels, compression, upload) is the same for every
-dataset and is not part of your recipe.
+dataset and is not part of your recipe. [Recipe examples](Recipe-examples) has skeletons
+to copy.
 
 **5. Try it.** Open a few time steps with your two functions and compare them
 with the source: a few values, a mean, the time stamps. Then draw the picture
