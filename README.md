@@ -18,7 +18,10 @@ access to our storage.**
 3. Fill in `recipe.toml` and write the two functions in `recipe.py`.
 4. Run `just check` and open a pull request.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) goes through this step by step.
+[CONTRIBUTING.md](CONTRIBUTING.md) goes through this step by step. The
+[wiki](https://github.com/freva-org/waterpark-recipes/wiki) explains it in plain words, with
+[examples to copy](https://github.com/freva-org/waterpark-recipes/wiki/Recipe-examples) and how to
+[work with agents](https://github.com/freva-org/waterpark-recipes/wiki/Working-with-agents).
 
 ## What a recipe looks like
 
@@ -84,7 +87,7 @@ The website of Waterpark does not need this: its own crawl reads the recipes.
 
 | | |
 |---|---|
-| [Wiki](../../wiki) | the short version for contributors: steps, rules, agents, updates |
+| [Wiki](https://github.com/freva-org/waterpark-recipes/wiki) | the short version for contributors: steps, rules, agents, updates |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | from idea to published dataset |
 | [docs/recipe-format.md](docs/recipe-format.md) | every field of `recipe.toml`, the two functions |
 | [docs/store-rules.md](docs/store-rules.md) | names, versions and layout of the stores |

@@ -4,6 +4,11 @@ You need [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and
 [just](https://github.com/casey/just). Without `just`, copy the commands from
 the `justfile`.
 
+New here? The [wiki](https://github.com/freva-org/waterpark-recipes/wiki) has the short version, with
+[recipe examples](https://github.com/freva-org/waterpark-recipes/wiki/Recipe-examples),
+[working with agents](https://github.com/freva-org/waterpark-recipes/wiki/Working-with-agents) and
+[keeping datasets up to date](https://github.com/freva-org/waterpark-recipes/wiki/Keeping-datasets-up-to-date).
+
 ## 1. Open an issue
 
 Tell us the dataset, its size, its licence and who will use it. Please wait for
