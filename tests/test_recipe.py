@@ -328,3 +328,24 @@ def test_sum_and_domain(tmp_path):
 def test_data_type_is_optional(tmp_path):
     folder = edited(tmp_path, 'data_type = "observations"\n', "")
     assert check_recipe(folder).errors == []
+
+
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        ('check_weight = "sftof"', None),
+        ('check_weight = { pr = "sftof" }', None),
+        ("check_weight = 3", "'check_weight' must be"),
+        ('check_weight = { pr = "" }', "'check_weight' must be"),
+    ],
+)
+def test_check_weight(tmp_path, line, message):
+    folder = edited(tmp_path, "schema = 1", "schema = 1")
+    path = folder / "recipe.toml"
+    old = 'provider = "Example"'
+    path.write_text(path.read_text() + RUN.replace(old, f"{old}\n{line}"))
+    errors = check_recipe(folder).errors
+    if message is None:
+        assert errors == []
+    else:
+        assert any(message in error for error in errors), errors

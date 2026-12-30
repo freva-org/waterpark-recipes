@@ -537,20 +537,29 @@ def finalize(
         source, _ = load(store, group, times)
         source = source.isel(time=0).load()
         for var in store.check_vars(group):
+            weight = _check_weight(store, target, name, group, var)
             field = source[var]
+            top = {} if weight is None else {d: 0 for d in field.dims if d != "cell"}
+            field = field.isel(top)
             area = store.area(group, source).where(field.notnull())
             expected = float((field * area).sum() / area.sum())
             spread = float(field.std())
             worst = 0.0
             # regional (sparse) stores: coarse edge cells cover only part of the
             # domain, so their mean differs from the source; finest level only
-            first = group.level if store.sparse_block is not None else store.min_level
+            sparse = store.sparse_block is not None
+            first = group.level if sparse or weight is not None else store.min_level
             for level in range(first, group.level + 1):
                 url = target.join(name, LEVEL_NAME.format(level=level))
                 with xr.open_zarr(
                     url, storage_options=target.s3_options, consolidated=False
                 ) as ds:
-                    stored = float(ds[var].isel(time=0).mean(skipna=True))
+                    values = ds[var].isel(time=0).isel(top)
+                    if weight is None:
+                        stored = float(values.mean(skipna=True))
+                    else:
+                        w = weight.where(values.notnull())
+                        stored = float((values * w).sum() / w.sum())
                 # a constant field (rsds at night over a region): relative to its value
                 scale = spread or abs(expected) or 1.0
                 worst = max(worst, abs(stored - expected) / scale)
@@ -565,6 +574,27 @@ def finalize(
     summary = "\n".join(lines)
     logger.info("\n%s", summary)
     return summary
+
+
+def _check_weight(
+    store: Store, target: Target, name: str, group: Group, var: str
+) -> xr.DataArray | None:
+    """Return the weight of *var* in the check (finest level, first step), or None."""
+    import xarray as xr
+
+    field = store.check_weight(var)
+    if not field:
+        return None
+    level = LEVEL_NAME.format(level=group.level)
+    for where in (name, FX):
+        url = target.join(where, level)
+        with xr.open_zarr(
+            url, storage_options=target.s3_options, consolidated=False
+        ) as ds:
+            if field in ds:
+                data = ds[field]
+                return (data.isel(time=0) if "time" in data.dims else data).load() / 100
+    raise ValueError(f"check_weight: {field} is neither in {name} nor in {FX}")
 
 
 def relocate_manifest(target: Target, name: str) -> None:
