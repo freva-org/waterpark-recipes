@@ -45,6 +45,7 @@ The table is made from the recipes after every merge to `main`.
 | [CERES SYN1deg](recipes/ceres-syn1deg) | `ceres-syn1deg` | observations | 2000-03 to 2026-09 | 1 | draft |
 | [CMORPH](recipes/cmorph-cdr) | `cmorph-cdr` | observations | 1998-01 to 2025-12 | 1 | draft |
 | [GPM IMERG](recipes/gpm-imerg) | `gpm-imerg` | observations | 1998-01 to 2025-09 | 1 | draft |
+| [Himawari](recipes/himawari) | `himawari` | observations | 2019-12 to 2026-12 | 3 | draft |
 | [ICON-DREAM](recipes/icon-dream) | `icon-dream` | reanalysis | 2010-01 to 2026-11 | 2 | draft |
 | [NUKLEUS](recipes/nukleus) | `nukleus` | regional | 1961-01 to 2100-01 | 34 | draft |
 | [ORAS5](recipes/oras5) | `oras5` | reanalysis | 1979-01 to 2018-12 | 5 | draft |
