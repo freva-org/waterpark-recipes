@@ -1,0 +1,160 @@
+schema = 1
+
+[recipe]
+name = "himawari"
+title = "Himawari-8/9 AHI level-2 products on HEALPix: clouds, rain rate, sea surface temperature (derived from NOAA products; full disk, sparse)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "Himawari-8/9 AHI full-disk level-2 products on the 2 km fixed grid, every 10 min: NOAA/NESDIS Enterprise cloud mask and cloud height (NCCF), Enterprise rainfall rate (RRQPE v1r1, NCCF), and NOAA/STAR ACSPO GHRSST L2P sub-skin sea surface temperature"
+institution = "Japan Meteorological Agency (JMA), level-2 products by NOAA/NESDIS"
+url = "https://registry.opendata.aws/noaa-himawari/"
+references = "NOAA Open Data Dissemination: JMA Himawari-8/9, https://registry.opendata.aws/noaa-himawari/"
+citation = "JMA Himawari-8/9, NOAA/NESDIS level-2 cloud and rainfall rate products and NOAA/STAR ACSPO GHRSST L2P SST, accessed from https://registry.opendata.aws/noaa-himawari."
+resolution_deg = 0.018
+
+[licence]
+spdx = "other"
+name = "NOAA/JMA open data: free and open distribution (no named licence); GHRSST data free and open"
+url = "https://registry.opendata.aws/noaa-himawari/"
+conditions = "Himawari data is produced and managed by JMA; NOAA has rights to distribute it freely and openly. NOAA and JMA request attribution for the use or dissemination of unaltered data. It is not permissible to state or imply endorsement by or affiliation with NOAA or JMA. Modified data must not be presented as original, unaltered data. SST: GHRSST protocol describes data use as free and open; acknowledgement: These data were provided by Group for High Resolution Sea Surface Temperature (GHRSST) and the National Oceanic and Atmospheric Administration (NOAA)."
+
+[display]
+title = "Himawari"
+summary = "Clouds, rain rate and clear-sky sea surface temperature from the Himawari-8/9 geostationary satellites over Asia, Australia and the western Pacific, hourly at about 6 km. Clouds from 2021, rain 2021 to 2022, SST 2019 to 2022."
+docs = "https://registry.opendata.aws/noaa-himawari/"
+
+[display.picture]
+# Sea surface temperature of the western Pacific and the Maritime Continent.
+store = "himawari-ahi-l2-sst-acspo"
+group = "1hr/point"
+variable = "sst"
+time = "2022-08-15T03:00"
+view = [95.0, 185.0, -40.0, 40.0]
+style = "temperature"
+
+[[store]]
+kind = "observations"
+realm = "atmos"
+form = "gridded"
+platform = "satellite"
+institute = "jma"
+product = "himawari"
+name = "himawari-ahi-l2-clouds-nccf"
+wp = 1
+groups = ["1hr/point"]
+finest_level = 10
+size_tb = 2.3
+published = false
+
+[store.facets]
+institute = "JMA-NOAA"
+model = "Himawari-AHI-L2-Clouds"
+experiment = "nccf"
+data_type = "observations"
+level_type = "2d"
+bbox = [60.0, 221.0, -71.0, 71.0]
+
+[store.run]
+derived_note = "Remapped to HEALPix (conservative averaging) from the 2 km fixed grid; pixels with a view zenith angle of 80 deg or more left out; hourly: the scan that starts on the hour; cloud top fields are means over the cloudy pixels; cloud fraction is the mean of the binary cloud mask."
+
+[store.run.attrs]
+title = "Himawari-8/9 AHI level-2 cloud products on HEALPix (derived from NOAA Enterprise cloud algorithms; full disk, sparse)"
+
+[store.run.check_weight]          # cloud top fields: mean over the cloudy part of a cell
+ctt = "clt"
+cth = "clt"
+
+[store.run.time]
+"1hr/point" = ["2021-03-23T03:00", "2026-12-28T23:00"]
+
+[store.run.check_vars]
+"1hr/point" = ["clt", "ctt", "cth"]
+
+[[store]]
+kind = "observations"
+realm = "atmos"
+form = "gridded"
+platform = "satellite"
+institute = "jma"
+product = "himawari"
+name = "himawari-ahi-l2-rain-nccf"
+wp = 1
+groups = ["1hr/point"]
+finest_level = 10
+size_tb = 0.3
+published = false
+
+[store.facets]
+institute = "JMA-NOAA"
+model = "Himawari-AHI-L2-Rain"
+experiment = "nccf"
+data_type = "observations"
+level_type = "2d"
+bbox = [60.0, 221.0, -60.0, 60.0]
+
+[store.run]
+derived_note = "Remapped to HEALPix (conservative averaging) from the 2 km fixed grid; pixels with a view zenith angle of 80 deg or more left out; only pixels with quality flag 0; hourly: the scan that starts on the hour; rain rate converted from mm h-1 to kg m-2 s-1."
+
+[store.run.attrs]
+title = "Himawari-8 AHI rain rate (RRQPE) on HEALPix (derived from NOAA Enterprise RRQPE v1r1; full disk, sparse)"
+
+[store.run.time]
+"1hr/point" = ["2021-04-07T00:00", "2022-12-13T04:00"]
+
+[store.run.check_vars]
+"1hr/point" = ["pr"]
+
+[[store]]
+kind = "observations"
+realm = "ocean"
+form = "gridded"
+platform = "satellite"
+institute = "jma"
+product = "himawari"
+name = "himawari-ahi-l2-sst-acspo"
+wp = 1
+groups = ["1hr/point"]
+finest_level = 10
+size_tb = 1.0
+published = false
+
+[store.facets]
+institute = "NOAA-STAR"
+model = "Himawari-AHI-L2P-SST"
+experiment = "acspo"
+data_type = "observations"
+level_type = "2d"
+bbox = [60.0, 221.0, -71.0, 71.0]
+
+[store.run]
+derived_note = "Remapped to HEALPix (conservative averaging) from the 2 km fixed grid; pixels with a view zenith angle of 80 deg or more left out; only quality level 5 (best); hourly: the scan that starts on the hour; sst_frac is the best-quality fraction of the ocean part of a cell, the other fields are means over that part; February to June 2020 empty (only L2C files on AWS)."
+
+[store.run.attrs]
+title = "Himawari-8 AHI sub-skin SST (ACSPO GHRSST L2P) on HEALPix (derived from NOAA/STAR ACSPO; full disk, sparse)"
+
+[store.run.time]
+"1hr/point" = ["2019-12-10T00:00", "2022-12-13T04:00"]
+
+[store.run.check_vars]
+"1hr/point" = ["sst", "sst_frac"]
+
+[store.run.check_weight]          # SST fields: mean over the best-quality part of a cell
+sst = "sst_frac"
+sses_bias = "sst_frac"
+sses_sd = "sst_frac"
+dt_analysis = "sst_frac"
+
+[run]
+provider = "NOAA and JMA"
+download_threads = 8
+task_steps = 64
+sparse_block_level = 4
+keepbits_default = 7
+
+[run.keepbits]
+ctt = 10
+ctp = 9
+cth = 9
+sst = 12
