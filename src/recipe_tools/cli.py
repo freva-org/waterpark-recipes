@@ -1,4 +1,4 @@
-"""Command line: ``recipes check``, ``card``, ``drs``, ``check-append``, ``run``."""
+"""Command line of ``recipes``: check, card, drs, table, check-append, run."""
 
 from __future__ import annotations
 
@@ -132,6 +132,39 @@ def _drs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _table(args: argparse.Namespace) -> int:
+    from .table import replace, table
+
+    root = args.root.resolve()
+    try:
+        new = table(root, _legacy(root))
+    except (KeyError, OSError, ValueError) as error:
+        print(f"error: {error}. Does `recipes check` pass?")
+        return 1
+    path = args.write or args.check
+    if path is None:
+        print(new)
+        return 0
+    old = path.read_text("utf-8")
+    try:
+        text = replace(old, new)
+    except ValueError as error:
+        print(f"error: {path}: {error}")
+        return 1
+    if args.check:
+        if text != old:
+            print(f"{path}: the table is not up to date, run `recipes table --write`")
+            return 1
+        print(f"{path}: the table is up to date")
+        return 0
+    if text != old:
+        path.write_text(text, "utf-8")
+        print(f"{path}: table written")
+    else:
+        print(f"{path}: the table was up to date")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line."""
     parser = argparse.ArgumentParser(prog="recipes", description=__doc__)
@@ -148,6 +181,13 @@ def main(argv: list[str] | None = None) -> int:
     drs.add_argument(
         "--drs-format", default="waterpark", help="the dialect that reads the stores"
     )
+    tab = commands.add_parser(
+        "table", help="the table of datasets for the README, from the recipes"
+    )
+    tab.add_argument("--root", type=Path, default=Path())
+    where = tab.add_mutually_exclusive_group()
+    where.add_argument("--write", type=Path, help="replace the table in this file")
+    where.add_argument("--check", type=Path, help="fail if the table is out of date")
     append = commands.add_parser(
         "check-append", help="check that staged data only appends"
     )
@@ -174,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
         return _check(args.root.resolve(), args.base)
     if args.command == "drs":
         return _drs(args)
+    if args.command == "table":
+        return _table(args)
     if args.command == "card":
         return card.main(args)
     if args.command == "run":

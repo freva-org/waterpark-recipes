@@ -36,13 +36,19 @@ chunking and metadata are the same for every gridded dataset and are done with
 
 ## Recipes
 
-| Recipe | Dataset | Stores | Status |
-|---|---|---|---|
-| [cmorph-cdr](recipes/cmorph-cdr) | NOAA CDR CMORPH v1.0 precipitation, 30 min and daily, 60S-60N | 1 | draft |
-| [gpm-imerg](recipes/gpm-imerg) | NASA GPM IMERG Final V07B precipitation, 30 min and monthly | 1 | draft |
-| [ceres-syn1deg](recipes/ceres-syn1deg) | NASA CERES SYN1deg Ed4B radiation and clouds, hourly | 1 | draft |
-| [icon-dream-global](recipes/icon-dream-global) | DWD ICON-DREAM-Global v1 reanalysis, hourly and daily | 1 | draft |
-| [nukleus](recipes/nukleus) | NUKLEUS CEU-3 regional climate runs over Germany, 3 km | 34 | draft |
+The table is made from the recipes after every merge to `main`.
+
+<!-- recipes table: start (written by `recipes table`, do not edit) -->
+| Dataset | Recipe | Kind | Period | Stores | Status |
+|---|---|---|---|---|---|
+| [BARRA2](recipes/barra2) | `barra2` | reanalysis | 1979-01 to 2026-01 | 2 | draft |
+| [CERES SYN1deg](recipes/ceres-syn1deg) | `ceres-syn1deg` | observations | 2000-03 to 2026-09 | 1 | draft |
+| [CMORPH](recipes/cmorph-cdr) | `cmorph-cdr` | observations | 1998-01 to 2025-12 | 1 | draft |
+| [GPM IMERG](recipes/gpm-imerg) | `gpm-imerg` | observations | 1998-01 to 2025-09 | 1 | draft |
+| [ICON-DREAM](recipes/icon-dream) | `icon-dream` | reanalysis | 2010-01 to 2026-11 | 2 | draft |
+| [NUKLEUS](recipes/nukleus) | `nukleus` | regional | 1961-01 to 2100-01 | 34 | draft |
+| [ORAS5](recipes/oras5) | `oras5` | reanalysis | 1979-01 to 2018-12 | 5 | draft |
+<!-- recipes table: end -->
 
 ## The one rule
 
@@ -77,6 +83,7 @@ The website of Waterpark does not need this: its own crawl reads the recipes.
 
 | | |
 |---|---|
+| [Wiki](../../wiki) | the short version for contributors: steps, rules, agents, updates |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | from idea to published dataset |
 | [docs/recipe-format.md](docs/recipe-format.md) | every field of `recipe.toml`, the two functions |
 | [docs/store-rules.md](docs/store-rules.md) | names, versions and layout of the stores |

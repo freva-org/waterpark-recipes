@@ -5,6 +5,7 @@ Issue: #
 - [ ] I opened a few time steps and checked units, time stamps and missing values
 - [ ] I ran `just card` and looked at `card.webp`
 - [ ] No keys, passwords or personal paths
+- [ ] Written with an agent? Then say which, and what you checked yourself
 
 If a store in this recipe is already published:
 
