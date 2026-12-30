@@ -133,6 +133,7 @@ needs its time range.
 | `derived_note` | one more sentence for that statement, e.g. a source note the licence asks for |
 | `attrs` | more global attributes, e.g. `download_note`; also replaces a derived one (`title`, `project`) |
 | `check_vars` | per group: variables whose global mean the program compares with the source |
+| `check_weight` | optional: a field in % that weights that comparison, for fields that are valid in only part of a cell. One fx/point field for all (`"sftof"` for ocean data), or a table `variable = field` (a field of the same group, else fx/point; `ctt = "clt"` for cloud top fields). Weighted variables are compared at the finest level only, at the first vertical index |
 | `level_type` | per group, if it differs from the store's `level_type` facet |
 | `keepbits` | per variable: mantissa bits kept by bit rounding, 7 to 23. Variables not listed stay lossless |
 | `keepbits_default` | bits for time-dependent variables not in `keepbits` |

@@ -39,6 +39,7 @@ SHARPER = 2  # drawn this much larger, then scaled down
 NIGHT, SEA, LAND, COAST = "#0a1826", "#10273b", "#2b4357", "#ffffff"
 EARTH = 6371000.0  # m
 BLOCK = 65536  # cells of a store are read in blocks of a chunk
+CELSIUS = ("degC", "deg_C", "Celsius", "celsius", "°C")  # units that need no K offset
 
 # Values at points given by lon and lat (degrees, NaN outside the earth), and
 # the width of a grid cell in metres.
@@ -433,7 +434,10 @@ def card(folder: Path, root: str | None, work: Path, target: Path) -> None:
     style = style_for(picture.get("style"), names[0], group)
     found, cell = sample(step, names)
     values = np.full(lons.shape, np.nan)
-    values[seen] = found * style.scale + style.offset
+    offset = style.offset
+    if style.unit == "degC" and ds[names[0]].attrs.get("units") in CELSIUS:
+        offset = 0.0  # already in degC (e.g. CMIP tos), not K
+    values[seen] = found * style.scale + offset
     filled = np.isfinite(values[seen]).mean()
     if not filled:
         raise SystemExit(f"{names[0]} at {shown}: only missing values in this view")

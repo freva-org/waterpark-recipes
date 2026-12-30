@@ -310,6 +310,15 @@ def _check_run(table: object, where: str, groups: set[str], report: Report) -> N
                 report.errors.append(
                     f"[{spot}] '{key}' must be a multiple of {CHUNK_TIME} (the chunk)"
                 )
+        elif key == "check_weight":
+            ok = isinstance(value, str) and bool(value.strip())
+            if isinstance(value, dict):
+                ok = all(isinstance(v, str) and v.strip() for v in value.values())
+            if not ok:
+                report.errors.append(
+                    f"[{spot}] 'check_weight' must be a field name or a table "
+                    "of variable = field name"
+                )
         elif key in RUN_STRINGS:
             if not isinstance(value, str) or not value.strip():
                 report.errors.append(f"[{spot}] '{key}' must be a text")

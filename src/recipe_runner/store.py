@@ -372,6 +372,22 @@ class Store:
         """Variables of the global-mean check of *group*."""
         return tuple(self.run.get("check_vars", {}).get(group.name, ()))
 
+    def check_weight(self, var: str) -> str | None:
+        """Field (a fraction in %) that weights the check of *var*, e.g. sftof.
+
+        ``[run] check_weight`` is one field for all variables (an fx/point field)
+        or a table ``variable = field`` (a field of the same group, else fx/point).
+        Masked fields keep values in cells that are only partly valid (ocean at
+        coasts, cloud top fields in partly cloudy cells), so the plain mean of
+        the HEALPix cells differs from the source; weighted by the fraction it
+        does not. Weighted variables are checked at the finest level only, and
+        fields with a vertical dimension at its first index (the surface).
+        """
+        value = self.run.get("check_weight")
+        if isinstance(value, dict):
+            return value.get(var)
+        return value
+
     # --- attributes ----------------------------------------------------------
     def _facets(self, group: Group | None) -> dict[str, Any]:
         table = self.table

@@ -1,0 +1,166 @@
+schema = 1
+
+[recipe]
+name = "oras5"
+title = "ORAS5 ocean and sea-ice reanalysis on HEALPix (derived from ECMWF ORAS5, five ensemble members)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "ORAS5, the Ocean ReAnalysis System 5 of ECMWF (NEMO 3.4 with LIM2 sea ice on the tripolar ORCA025 grid, about 0.25 deg, 75 levels): monthly means 1979-2018 of all five ensemble members, as distributed by ICDC (University of Hamburg)"
+institution = "European Centre for Medium-Range Weather Forecasts (ECMWF)"
+url = "https://cds.climate.copernicus.eu/datasets/reanalysis-oras5"
+references = "Zuo, H., Balmaseda, M. A., Tietsche, S., Mogensen, K., and Mayer, M. (2019): The ECMWF operational ensemble reanalysis-analysis system for ocean and sea ice: a description of the system and assessment, Ocean Sci., 15, 779-808, doi:10.5194/os-15-779-2019"
+citation = "Copernicus Climate Change Service, Climate Data Store (2021): ORAS5 global ocean reanalysis monthly data from 1958 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS), doi:10.24381/cds.67e8eeb7; and Zuo et al. (2019), Ocean Sci., 15, 779-808, doi:10.5194/os-15-779-2019. Files of all five members from the Integrated Climate Data Center (ICDC), CEN, University of Hamburg."
+doi = "10.24381/cds.67e8eeb7 10.5194/os-15-779-2019"
+resolution_deg = 0.25
+
+[licence]
+spdx = "CC-BY-4.0"
+name = "Creative Commons Attribution 4.0 International"
+url = "https://cds.climate.copernicus.eu/licences/cc-by"
+conditions = "CC BY 4.0 (CDS licence of reanalysis-oras5, read 2026-12-29): cite the dataset and say that the data were changed. The five members were taken from the ICDC copy; ICDC's own terms page could not be read (404)."
+
+[display]
+title = "ORAS5"
+summary = "Ocean and sea-ice reanalysis of ECMWF at about 0.25 deg with 75 depth levels: monthly temperature, salinity, currents, sea level, heat content, fluxes and sea ice, 1979-2018, five ensemble members."
+docs = "https://doi.org/10.5194/os-15-779-2019"
+
+[display.picture]
+# The strong El Nino of 1997/98 at its peak.
+store = "oras5-opa0"
+group = "mon/mean"
+variable = "tos"
+time = "1997-12-01"
+view = [120.0, 290.0, -40.0, 40.0]
+style = "temperature"
+
+[[store]]
+kind = "reanalysis"
+realm = "ocean"
+institute = "ecmwf"
+product = "oras5"
+name = "oras5-opa0"
+wp = 1
+groups = ["mon/mean", "fx/point"]
+finest_level = 8
+size_tb = 0.16
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ORAS5"
+experiment = "opa0"
+data_type = "reanalysis"
+level_type = ["2d", "ml"]
+bbox = [0.0, 360.0, -78.0, 90.0]
+ensemble = "opa0"
+
+[[store]]
+kind = "reanalysis"
+realm = "ocean"
+institute = "ecmwf"
+product = "oras5"
+name = "oras5-opa1"
+wp = 1
+groups = ["mon/mean", "fx/point"]
+finest_level = 8
+size_tb = 0.16
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ORAS5"
+experiment = "opa1"
+data_type = "reanalysis"
+level_type = ["2d", "ml"]
+bbox = [0.0, 360.0, -78.0, 90.0]
+ensemble = "opa1"
+
+[[store]]
+kind = "reanalysis"
+realm = "ocean"
+institute = "ecmwf"
+product = "oras5"
+name = "oras5-opa2"
+wp = 1
+groups = ["mon/mean", "fx/point"]
+finest_level = 8
+size_tb = 0.16
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ORAS5"
+experiment = "opa2"
+data_type = "reanalysis"
+level_type = ["2d", "ml"]
+bbox = [0.0, 360.0, -78.0, 90.0]
+ensemble = "opa2"
+
+[[store]]
+kind = "reanalysis"
+realm = "ocean"
+institute = "ecmwf"
+product = "oras5"
+name = "oras5-opa3"
+wp = 1
+groups = ["mon/mean", "fx/point"]
+finest_level = 8
+size_tb = 0.16
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ORAS5"
+experiment = "opa3"
+data_type = "reanalysis"
+level_type = ["2d", "ml"]
+bbox = [0.0, 360.0, -78.0, 90.0]
+ensemble = "opa3"
+
+[[store]]
+kind = "reanalysis"
+realm = "ocean"
+institute = "ecmwf"
+product = "oras5"
+name = "oras5-opa4"
+wp = 1
+groups = ["mon/mean", "fx/point"]
+finest_level = 8
+size_tb = 0.16
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ORAS5"
+experiment = "opa4"
+data_type = "reanalysis"
+level_type = ["2d", "ml"]
+bbox = [0.0, 360.0, -78.0, 90.0]
+ensemble = "opa4"
+
+[run]
+provider = "ECMWF"
+derived_note = "Remapped to HEALPix (conservative averaging) from the T cells of ORCA025; vectors along the grid axes (wind stress, sea-ice velocity) moved to T points and rotated to east/north; monthly means stamped at the start of the month; wfo = -sowaflup, siconc in %."
+task_steps = 16
+task_workers = 1
+keepbits_default = 7
+check_weight = "sftof"              # coastlines: weight the check by the sea fraction
+
+[run.check_vars]
+"mon/mean" = ["thetao", "so", "uo", "tos", "zos", "siconc", "tauuo"]
+
+[run.keepbits]                    # floor 7; temperature, salinity, sea level finer
+thetao = 10
+tos = 10
+so = 14
+sos = 14
+zos = 10
+t20d = 9
+sohtc300 = 10
+sohtc700 = 10
+sohtcbtm = 10
+
+[run.time]
+"mon/mean" = ["1979-01-01", "2018-12-01"]
