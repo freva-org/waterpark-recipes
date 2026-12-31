@@ -73,7 +73,7 @@ within this share of the source std: tas 0.44 %, psl 0.17 %, ta 0.11 %,
 zg 0.23 %, pr 0.11 %, rsds 0.10 %, tasmax 0.43 %, tasmin 0.43 %. Over S3
 (anonymous, 31 Dec 2026): the tree opens in 12 s, levels 04 to 09 in every
 group, 412,752 hourly and 17,198 daily steps with one constant step (no gaps or
-duplicates). Size on S3: to be added. C2 is still running.
+duplicates). Size on S3: 27.0 TiB in 4,730,816 objects. C2 is still running.
 
 Not tested: the months after 2026-01 from NCI; a `bbox` with longitudes above
 180 (R2 reaches 207.4) in all catalogue tools.
