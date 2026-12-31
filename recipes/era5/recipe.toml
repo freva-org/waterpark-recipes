@@ -1,0 +1,115 @@
+schema = 1
+
+[recipe]
+name = "era5"
+title = "ERA5 and ERA5-Land on HEALPix (derived from the ECMWF reanalyses in the DKRZ data pool; 3D fields on height levels)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "ERA5, the fifth generation ECMWF atmospheric reanalysis (hourly, 137 model levels, reduced Gaussian N320 and spectral T639), and ERA5-Land (hourly, octahedral reduced Gaussian O1280, land points), as GRIB files in the DKRZ data pool /pool/data/ERA5 (E5 and EL)"
+institution = "European Centre for Medium-Range Weather Forecasts (ECMWF), Copernicus Climate Change Service (C3S)"
+url = "https://docs.dkrz.de/doc/dataservices/finding_and_accessing_data/era_data/index.html"
+references = "Hersbach et al. (2020), The ERA5 global reanalysis, Quarterly Journal of the Royal Meteorological Society 146, 1999-2049, doi:10.1002/qj.3803; Muñoz-Sabater et al. (2021), ERA5-Land: a state-of-the-art global reanalysis dataset for land applications, Earth System Science Data 13, 4349-4383, doi:10.5194/essd-13-4349-2021"
+citation = "Hersbach, H. et al. (2017): Complete ERA5 from 1940: Fifth generation of ECMWF atmospheric reanalyses of the global climate. Copernicus Climate Change Service (C3S) Data Store (CDS), doi:10.24381/cds.143582cf; and Muñoz Sabater, J. (2019): ERA5-Land hourly data from 1950 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS), doi:10.24381/cds.e2161bac. Data distribution by the German Climate Computing Center (DKRZ)."
+doi = "10.24381/cds.143582cf"
+resolution_deg = 0.28
+
+[licence]
+spdx = "CC-BY-4.0"
+name = "Creative Commons Attribution 4.0 International"
+url = "https://creativecommons.org/licenses/by/4.0/"
+conditions = "CC BY 4.0 since 2 July 2025, before that the Licence to use Copernicus Products; users must give clear and visible attribution to the Copernicus programme (C3S) and cite the datasets."
+
+[display]
+title = "ERA5"
+summary = "The ECMWF reanalysis of the global weather since 1940, hourly, with 3D wind, temperature, humidity and clouds on 30 heights above sea level, and ERA5-Land, its land-surface counterpart since 1950 at about 9 km."
+docs = "https://confluence.ecmwf.int/display/CKB/ERA5%3A+data+documentation"
+
+[run]
+provider = "ECMWF/C3S"
+derived_note = "Generated using Copernicus Climate Change Service information; neither the European Commission nor ECMWF is responsible for any use of it."
+task_steps = 16                     # 48 steps needed 226 GB per process (2-day test); 16 fit 3 per node
+task_workers = 1
+keepbits_default = 7
+
+[run.keepbits]                    # floor 7; temperatures, pressures, heights finer
+ps = 12
+psl = 12
+pa = 12
+tas = 11
+ts = 11
+ta = 10
+tdps = 11
+orog = 12
+stl1 = 11
+stl2 = 11
+stl3 = 11
+stl4 = 11
+
+[[store]]
+kind = "reanalysis"
+realm = "atmos"
+institute = "ecmwf"
+product = "era5"
+name = "era5"
+wp = 1
+groups = ["1hr/point", "1hr/mean", "day/mean", "mon/mean", "fx/point"]
+finest_level = 8
+size_tb = 270.0
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ERA5"
+experiment = "reanalysis"
+data_type = "reanalysis"
+level_type = ["2d", "hl"]
+bbox = [0.0, 360.0, -90.0, 90.0]
+
+[store.run.check_vars]
+"1hr/point" = ["tas", "psl"]        # ta, ua, ...: NaN below ground, checked per height in the tests
+"1hr/mean" = ["pr", "rsds"]
+"day/mean" = ["tas", "pr"]
+"mon/mean" = ["tas", "pr"]
+
+[store.run.time]
+"1hr/point" = ["1940-01-01T00:00", "2026-09-30T23:00"]
+"1hr/mean" = ["1940-01-01T06:00", "2026-09-30T22:00"]
+"day/mean" = ["1940-01-01", "2026-08-31"]
+"mon/mean" = ["1940-01-01", "2026-08-01"]
+
+[[store]]
+kind = "reanalysis"
+realm = "land"
+institute = "ecmwf"
+product = "era5-land"
+name = "era5-land"
+wp = 1
+groups = ["1hr/point", "1hr/mean", "day/mean", "mon/mean"]
+finest_level = 10
+size_tb = 70.0
+published = false
+
+[store.facets]
+institute = "ECMWF"
+model = "ERA5-Land"
+experiment = "reanalysis"
+data_type = "reanalysis"
+level_type = "2d"
+bbox = [0.0, 360.0, -90.0, 90.0]
+
+[store.run]
+check_weight = "sftlf"              # land points only: weight the check by their cover
+
+[store.run.check_vars]
+"1hr/point" = ["tas", "swvl1"]
+"1hr/mean" = ["pr"]
+"day/mean" = ["tas", "pr"]
+"mon/mean" = ["tas", "pr"]
+
+[store.run.time]
+"1hr/point" = ["1950-01-01T00:00", "2026-09-30T23:00"]
+"1hr/mean" = ["1950-01-01T00:00", "2026-09-30T22:00"]
+"day/mean" = ["1950-01-01", "2026-08-31"]
+"mon/mean" = ["1950-01-01", "2026-08-01"]
