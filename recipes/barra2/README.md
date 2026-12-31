@@ -67,5 +67,13 @@ C2 needs more memory per task than the runner's default estimate:
 `RECIPES_MIB_PER_VAR_STEP=11` on 256 GB nodes. `plev` is in Pa (100000 to
 20000). Size estimates from the tests: R2 about 29 TB, C2 about 35 TB.
 
+Full run R2, 1979-01 to 2026-01, finalized on 29 Dec 2026: all tasks done
+(1hr/point 3225, 1hr/mean 3225, day/max 135, day/min 135). Mean at level 9
+within this share of the source std: tas 0.44 %, psl 0.17 %, ta 0.11 %,
+zg 0.23 %, pr 0.11 %, rsds 0.10 %, tasmax 0.43 %, tasmin 0.43 %. Over S3
+(anonymous, 31 Dec 2026): the tree opens in 12 s, levels 04 to 09 in every
+group, 412,752 hourly and 17,198 daily steps with one constant step (no gaps or
+duplicates). Size on S3: to be added. C2 is still running.
+
 Not tested: the months after 2026-01 from NCI; a `bbox` with longitudes above
 180 (R2 reaches 207.4) in all catalogue tools.
