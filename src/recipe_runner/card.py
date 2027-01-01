@@ -29,6 +29,8 @@ from recipe_tools.display import (
 )
 from recipe_tools.recipe import run_options, store_path
 
+from .settings import ELLIPSOID
+
 if TYPE_CHECKING:
     import numpy as np
     import xarray as xr
@@ -229,7 +231,8 @@ def _healpix(
     import numpy as np
     from healpix_geo import nested
 
-    cells = nested.lonlat_to_healpix(lon, lat, level).astype("int64")
+    cells = nested.lonlat_to_healpix(lon, lat, level, ellipsoid=ELLIPSOID)
+    cells = cells.astype("int64")
     wanted, back = np.unique(cells, return_inverse=True)
     there = np.ones(wanted.size, bool)
     positions = wanted
