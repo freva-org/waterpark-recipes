@@ -26,13 +26,14 @@ summary = "Clouds, rain rate and clear-sky sea surface temperature from the Hima
 docs = "https://registry.opendata.aws/noaa-himawari/"
 
 [display.picture]
-# Sea surface temperature of the western Pacific and the Maritime Continent.
-store = "himawari-ahi-l2-sst-acspo"
+# Cloud fraction over the full disk of Himawari (140.7 E): clear Australia in winter,
+# storms in the southern mid-latitudes.
+store = "himawari-ahi-l2-clouds-nccf"
 group = "1hr/point"
-variable = "sst"
-time = "2022-08-15T03:00"
-view = [95.0, 185.0, -40.0, 40.0]
-style = "temperature"
+variable = "clt"
+time = "2024-06-15T03:00"
+centre = [140.7, 0.0]
+style = "cloudcover"
 
 [[store]]
 kind = "observations"

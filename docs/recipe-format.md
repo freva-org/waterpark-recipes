@@ -57,8 +57,8 @@ table first.
 | `time` | UTC | the middle of the time range |
 | `view` | `"globe"`, or `[lon min, lon max, lat min, lat max]` | a globe, or the `bbox` of a regional store |
 | `centre` | `[lon, lat]` in the middle of the globe | `[0, 20]` |
-| `style` | `rain`, `temperature`, `wind`, `sunlight`, `clouds` or `plain` | what fits the variable |
-| `range` | values of the first and last colour, in the unit of the style: mm/h (mm/day for daily and longer steps), degrees Celsius, m/s, W/m2; `plain`: the unit of the data | the style's, else from the data |
+| `style` | `rain`, `temperature`, `wind`, `sunlight`, `clouds` (outgoing longwave), `cloudcover` (cloud fraction in %) or `plain` | what fits the variable |
+| `range` | values of the first and last colour, in the unit of the style: mm/h (mm/day for daily and longer steps), degrees Celsius, m/s, W/m2, %; `plain`: the unit of the data | the style's, else from the data |
 | `store` | with several stores: the `name`, or `<experiment>/<name>` | the first |
 
 ### `[[store]]`
