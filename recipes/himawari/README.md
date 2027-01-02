@@ -98,6 +98,9 @@ evenly spaced hours with data.
 | rain | 14,765 (2021-04-07 to 2022-12-13) | 98.4 % | 0.27 %, 0.68 % |
 | sst | 26,381 (2019-12-10 to 2022-12-13) | 83.6 %; 96.9 % outside Feb to Jun 2020 | 15.7 %, 32.6 % (see known problems) |
 
+Size of the clouds store on S3: 1.775 TiB in 1,818,756 objects (rclone size,
+2 January 2027). Rain and SST were not measured.
+
 The runner's own level check (`recipes run finalize`) compares the first time
 step only. For rain and SST that step is empty, so its "0.00 %" tested nothing.
 
