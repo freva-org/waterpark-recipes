@@ -73,7 +73,17 @@ within this share of the source std: tas 0.44 %, psl 0.17 %, ta 0.11 %,
 zg 0.23 %, pr 0.11 %, rsds 0.10 %, tasmax 0.43 %, tasmin 0.43 %. Over S3
 (anonymous, 31 Dec 2026): the tree opens in 12 s, levels 04 to 09 in every
 group, 412,752 hourly and 17,198 daily steps with one constant step (no gaps or
-duplicates). Size on S3: 27.0 TiB in 4,730,816 objects. C2 is still running.
+duplicates). Size on S3: 27.0 TiB in 4,730,816 objects.
+
+Full run C2, 1979-01 to 2026-01, finalized on 2 Jan 2027: all tasks done
+(1hr/point 3225, 1hr/mean 3225, day/max 135, day/min 135). Mean at level 10
+within this share of the source std: tas 0.31 %, psl 0.11 %, ta 0.27 %,
+zg 0.31 %, pr 0.03 %, rsds 0.04 %, tasmax 0.31 %, tasmin 0.24 %. Over S3
+(anonymous, 2 Jan 2027): the tree opens in 11 s, levels 04 to 10 in every
+group, 412,752 hourly and 17,198 daily steps with one constant step (no gaps or
+duplicates). Size on S3: 32.1 TiB in 7,067,255 objects. `tas` at the finest
+level has the same share of NaN cells at the first, a middle and the last step
+(C2 17.0 %, R2 10.5 %): stored cells outside the domain, not gaps.
 
 Not tested: the months after 2026-01 from NCI; a `bbox` with longitudes above
 180 (R2 reaches 207.4) in all catalogue tools.
