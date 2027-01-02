@@ -83,7 +83,8 @@ zg 0.31 %, pr 0.03 %, rsds 0.04 %, tasmax 0.31 %, tasmin 0.24 %. Over S3
 group, 412,752 hourly and 17,198 daily steps with one constant step (no gaps or
 duplicates). Size on S3: 32.1 TiB in 7,067,255 objects. `tas` at the finest
 level has the same share of NaN cells at the first, a middle and the last step
-(C2 17.0 %, R2 10.5 %): stored cells outside the domain, not gaps.
+(C2 17.0 %, R2 10.5 %), so a fixed set of cells, not gaps in time. Which
+cells these are was not checked.
 
 Not tested: the months after 2026-01 from NCI; a `bbox` with longitudes above
 180 (R2 reaches 207.4) in all catalogue tools.
