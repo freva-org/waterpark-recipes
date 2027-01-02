@@ -89,6 +89,13 @@ STYLES = {
         ("rlut",),
         (130.0, 370.0),
     ),
+    # Cloud fraction: clear sky transparent (the dark background shows), clouds white.
+    "cloudcover": Style(
+        "%",
+        ((0.0, "#ffffff00"), (0.2, "#ffffff40"), (0.6, "#ffffffb0"), (1.0, "#ffffff")),
+        ("clt",),
+        (0.0, 100.0),
+    ),
     "plain": Style("", _even("#440154", "#3b528b", "#21918c", "#5ec962", "#fde725")),
 }
 
