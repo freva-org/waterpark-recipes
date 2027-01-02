@@ -66,6 +66,15 @@ zenith angle below 80 deg. Against the Latitude/Longitude of the files: within
 - Fields that are valid in only part of a cell (cloud top fields, SST) have a
   global mean that is not comparable with the source. The check weights them
   (`check_weight`: by clt, by sst_frac).
+- Clouds 2024-11-10 22:00 to 2024-11-11 02:00: clt is almost 0 over the whole
+  disk for three hours and about 25 % for two (usually about 70 %). The source
+  shows the same: the AHI-CMSK file of 2024-11-10 23:00 is 0.2 % cloudy, the one
+  of 18:00 the same day 67.7 %. Only the 23:00 file was checked. The store keeps
+  these hours as they are in the source.
+- SST coarse levels: their mean differs from level 10 by 16 % of the spatial std
+  (median of 40 hours, up to 33 %). A likely cause, not checked: the coarsening
+  needs half of the child cells valid, and best-quality SST covers only a small
+  part of the disk. Use level 10 for SST statistics.
 
 ## Checked
 
@@ -77,6 +86,20 @@ spatial std of the source:
 | clouds | 2024-06-15..16 | clt 0.07 %, ctt 0.09 %, cth 0.19 % (weighted by clt) |
 | rain | 2022-06-15..16 | pr 0.06 %; 48 of 48 steps; max 47 mm/h; map matches the source |
 | sst | 2022-06-15..16 | sst 0.24 % (weighted by sst_frac), sst_frac 0.80 % |
+
+Full run (finished 2 January 2027), checked over S3 with anonymous read.
+Hours with data: any valid cell at level_04, over all steps. Level difference:
+mean of level_04 against level_10, in % of the level_10 spatial std, for 40
+evenly spaced hours with data.
+
+| Store | Steps | Hours with data | Level difference (median, max) |
+|---|---|---|---|
+| clouds | 50,565 (2021-03-23 03:00 to 2026-12-28 23:00) | 87.8 %; 99.4 % outside the 2022-12 to 2023-08 gap | 0.09 %, 0.35 % |
+| rain | 14,765 (2021-04-07 to 2022-12-13) | 98.4 % | 0.27 %, 0.68 % |
+| sst | 26,381 (2019-12-10 to 2022-12-13) | 83.6 %; 96.9 % outside Feb to Jun 2020 | 15.7 %, 32.6 % (see known problems) |
+
+The runner's own level check (`recipes run finalize`) compares the first time
+step only. For rain and SST that step is empty, so its "0.00 %" tested nothing.
 
 Memory: a 64-hour task needs about 43 GB (clouds) and about 30 GB (rain, SST).
 The runner's default estimate is too low (`RECIPES_MIB_PER_VAR_STEP=110`).
