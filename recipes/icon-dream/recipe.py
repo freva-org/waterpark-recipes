@@ -19,13 +19,15 @@ eccodes).
 The hourly files hold 3-hourly cycles with steps 1-3 h. Valid times run from
 21-24 UTC of the last day of the previous month to 00:00 of the next month, so
 each file is clipped to its own month. Means and sums are stamped at the start
-of the hour.
+of the hour. The means since the cycle start (ASWDIR_S, ASWDIFD_S, EVAPT) are
+cut by valid time: the 0-3 h step of the 21 UTC cycle of a month's last day is
+in the next month's file, so the hour 23-24 UTC of that day needs both files.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
@@ -332,8 +334,10 @@ def files(
     """One file per variable and month; the constant file for ``1hr/point``."""
     dom = _domain(store)
     out = []
-    for var in _sources(dom, group):
-        for year, month in _months(start, end):
+    for var, src in _sources(dom, group).items():
+        # means since the cycle start: the last hour of a month needs the next file
+        extra = timedelta(hours=1) if src.decode == "avg_since_start" else timedelta()
+        for year, month in _months(start, end + extra):
             name = f"{dom.prefix}_{year:04d}{month:02d}_{var}_hourly.grb"
             out.append(f"{dom.base}/hourly/{var}/{name}")
     if group == "1hr/point":
@@ -445,7 +449,6 @@ def _open_extreme(path: Path, var: str, src: Src) -> xr.DataArray:
 def _open_one(path: Path, var: str, src: Src) -> xr.DataArray:
     """Return one variable-month on (time, [z,] cell), clipped to its month."""
     import numpy as np
-    import xarray as xr
 
     if src.decode in ("cycle_max", "cycle_min"):
         return _open_extreme(path, var, src)
@@ -460,20 +463,53 @@ def _open_one(path: Path, var: str, src: Src) -> xr.DataArray:
         _check_step_type(path, da, "accum")
         # 1 h sums (stepRange 0-1, 1-2, 2-3): interval start = valid time - 1 h
         da = _flatten(da, valid - hour)
-    elif src.decode == "avg_since_start":
-        _check_step_type(path, da, "avg")
-        # A(0-k) = mean since the cycle start;
-        # mean of hour k = k A(0-k) - (k-1) A(0-(k-1))
-        k = (ds["step"] / hour).astype("float32")
-        if not np.array_equal(k.values, [1, 2, 3]):
-            raise ValueError(f"{path.name}: steps {k.values}, expected 1, 2, 3 h")
-        previous = xr.where(k == 1, 0.0, da.shift(step=1))
-        da = (k * da - (k - 1) * previous).astype("float32")
-        da = _flatten(da, valid - hour)
     else:
         raise ValueError(src.decode)
     first, last = month.start_time, month.end_time.floor("h")
     return _convert(da.sel(time=slice(first, last)), var, src.out)
+
+
+def _open_avg(paths: list[Path], var: str, src: Src) -> xr.DataArray:
+    """Return the hourly means of consecutive months from means since the start.
+
+    A(0-k) = mean since the cycle start; mean of hour k = k A(0-k) - (k-1)
+    A(0-(k-1)). The files are cut by valid time: the 21 UTC cycle of a month's
+    last day has its 0-1 and 0-2 h steps at the end of this month's file and
+    its 0-3 h step at the start of the next one. The cycles of all files are
+    joined before de-averaging; without the next file that hour is NaN.
+    """
+    import numpy as np
+    import xarray as xr
+
+    hour = np.timedelta64(1, "h")
+    parts: list[xr.DataArray] = []
+    for path in paths:
+        ds, da = _open_grib(path, src)
+        _check_step_type(path, da, "avg")
+        k = (ds["step"] / hour).astype("float32")
+        if not np.array_equal(k.values, [1, 2, 3]):
+            raise ValueError(f"{path.name}: steps {k.values}, expected 1, 2, 3 h")
+        da = da.drop_vars([c for c in da.coords if c not in ("time", "step")])
+        if parts and parts[-1]["time"].values[-1] == da["time"].values[0]:
+            # the cycle split between the two files
+            last = parts.pop()
+            joined = last.isel(time=[-1]).fillna(da.isel(time=[0]))
+            parts += [
+                last.isel(time=slice(None, -1)),
+                joined,
+                da.isel(time=slice(1, None)),
+            ]
+        else:
+            parts.append(da)
+    da = xr.concat(parts, dim="time") if len(parts) > 1 else parts[0]
+    k = (da["step"] / hour).astype("float32")
+    previous = xr.where(k == 1, 0.0, da.shift(step=1))
+    da = (k * da - (k - 1) * previous).astype("float32")
+    valid = (da["time"] + da["step"]).transpose("time", "step").values.ravel()
+    da = _flatten(da, valid - hour)
+    first = _month_of(paths[0]).start_time
+    last_hour = _month_of(paths[-1]).end_time.floor("h")
+    return _convert(da.sel(time=slice(first, last_hour)), var, src.out)
 
 
 def _open_heights(path: Path) -> list[xr.DataArray]:
@@ -554,7 +590,11 @@ def open_files(
     for var, src in _sources(dom, group).items():
         if var not in by_var:
             continue  # missing on the server: the runner fills whole steps with NaN
-        parts = [_open_one(p, var, src) for p in sorted(by_var[var], key=_month_of)]
+        paths_var = sorted(by_var[var], key=_month_of)
+        if src.decode == "avg_since_start":
+            fields.append(_open_avg(paths_var, var, src))
+            continue
+        parts = [_open_one(p, var, src) for p in paths_var]
         fields.append(xr.concat(parts, dim="time") if len(parts) > 1 else parts[0])
     for path in constant:
         if dom.three_d:
